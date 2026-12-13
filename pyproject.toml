@@ -1,0 +1,26 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "geometric-ir"
+version = "0.1.0.dev0"
+description = "Correspondence, provenance and geometric assertions across CAD B-Rep (STEP / OCCT), OpenUSD and verification tools"
+readme = "README.md"
+license = "Apache-2.0"
+license-files = ["LICENSE", "NOTICE"]
+requires-python = ">=3.12"
+# The core package is pure Python and has no runtime dependencies (ADR 0001).
+# Optional native adapters (OCP/OCCT via conda-forge, usd-core via PyPI) are provided by the
+# pixi `default` environment and are intentionally not listed here: OCP has no PyPI package.
+dependencies = []
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/geometric_ir"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+markers = [
+    "occt: needs OCP (OCCT); skipped when it is not installed",
+    "usd: needs pxr (usd-core); skipped when it is not installed",
+]

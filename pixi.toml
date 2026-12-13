@@ -1,0 +1,34 @@
+[workspace]
+name = "geometric-ir"
+channels = ["conda-forge"]
+platforms = ["osx-arm64", "linux-64", "linux-aarch64"]
+
+# Shared by every environment: the pure-Python core and its tests.
+[dependencies]
+python = "3.12.*"
+pytest = "*"
+
+[pypi-dependencies]
+geometric-ir = { path = ".", editable = true }
+
+# Optional native adapters (ADR 0001). cadquery pulls in OCP (OCCT) and is also used to
+# generate synthetic test assets, matching the stack verified in cad-to-usd-bridge.
+[feature.occt.dependencies]
+cadquery = "*"
+
+[feature.usd.pypi-dependencies]
+usd-core = "*"
+
+# Marks the core-only environment so tests can assert that native libraries are absent.
+[feature.core-only.activation.env]
+GEOMETRIC_IR_CORE_ONLY = "1"
+
+[environments]
+# Full development environment: core + OCCT + OpenUSD adapters.
+default = { features = ["occt", "usd"], solve-group = "default" }
+# Core only: no OCP, no pxr. Proves the core works without native CAD/USD libraries.
+core = { features = ["core-only"], solve-group = "default" }
+
+[tasks]
+test = "pytest -q"
+smoke = "python scripts/smoke_test.py"

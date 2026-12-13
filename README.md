@@ -3,7 +3,7 @@
 A lightweight intermediate representation for **correspondence, provenance, and geometric assertions** across CAD B-Rep (STEP / OCCT), OpenUSD, and engineering verification tools.
 [日本語の概要](README.ja.md)
 
-> Status: **v0.1 design** — scope, data-model specifications, and architecture decision records (ADRs 0001–0004) are in place. Code implementation has not started yet. See [ROADMAP.md](ROADMAP.md) and [known limitations](docs/known-limitations.md).
+> Status: **v0.1 in development** — scope, data-model specifications, and architecture decision records (ADRs 0001–0004) are in place, together with the package skeleton and the core-only / adapter environments. The IR data model, schema validation, OCCT adapter, and revision matching are not yet implemented. See [ROADMAP.md](ROADMAP.md) and [known limitations](docs/known-limitations.md).
 
 ## Motivation
 Industrial workflows pass 3D models across fundamentally different representations:
@@ -44,6 +44,15 @@ flowchart LR
 - Occurrence-level revision matching operating directly on two IR documents (preserving zero mis-inheritance across design revisions).
 - Independent geometric/topological consumer operating on the same IR without re-invoking OCCT.
 - Experimental minimal contract for geometric propositions and evidence-typed verification reports ([docs/design/verification-contract.md](docs/design/verification-contract.md)).
+
+## Development
+Environments are managed with [pixi](https://pixi.sh) and locked in `pixi.lock` (`linux-64`, `linux-aarch64`, `osx-arm64`):
+
+```bash
+pixi run -e core test   # pure-Python core only: no OCP, no pxr (ADR 0001)
+pixi run smoke          # default environment: OCCT (OCP via cadquery) + OpenUSD (usd-core)
+pixi run test
+```
 
 ## Roadmap
 [ROADMAP.md](ROADMAP.md) · scope and non-goals: [docs/scope.md](docs/scope.md)

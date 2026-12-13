@@ -1,0 +1,49 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  # ADR 0001: the core must import, validate and test without OCP or pxr installed.
+  core:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, ubuntu-24.04-arm, macos-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - uses: prefix-dev/setup-pixi@v0.11.3
+        with:
+          environments: core
+          locked: true   # fail if pixi.lock is out of date with pixi.toml
+          cache: true
+      - name: Core tests without native libraries
+        run: pixi run -e core test
+
+  # Full environment with the optional OCCT and OpenUSD adapters.
+  adapters:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, ubuntu-24.04-arm, macos-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - uses: prefix-dev/setup-pixi@v0.11.3
+        with:
+          environments: default
+          locked: true
+          cache: true
+      - name: Environment smoke test
+        run: pixi run smoke
+      - name: Tests
+        run: pixi run test
