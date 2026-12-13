@@ -9,7 +9,7 @@ Milestones are defined by completion criteria, not dates. Scope and non-goals: [
 - Experimental minimal contract for geometric propositions and verification reports ([docs/design/verification-contract.md](docs/design/verification-contract.md)).
 - Architecture decisions on dependency boundaries, licensing, epistemic separation, and staged integration ([docs/adr/](docs/adr/README.md)).
 
-**Implementation progress:** package skeleton, locked `core` (no `OCP`/`pxr`) and `default` (OCCT + OpenUSD) pixi environments, core dependency-boundary tests, adapter smoke test, and CI workflow are in place (2026-12-14). None of the criteria below is met yet.
+**Implementation progress (2026-12-14):** package skeleton, locked `core` (no `OCP`/`pxr`) and `default` (OCCT + OpenUSD) pixi environments, core dependency-boundary tests, adapter smoke test, and CI workflow. Pure-Python data model, strict `.ir.json` reading/writing, schema validation and published JSON Schema ([ADR 0005](docs/adr/0005-schema-validation.md)): criterion 1 is met locally on `osx-arm64`; CI on the other platforms has not run yet.
 
 **Implementation criteria for v0.1 completion:**
 1. Pure-Python `geometric_ir` core package reads, writes, and schema-validates `.ir.json` files without `OCP` or `usd-core` installed.

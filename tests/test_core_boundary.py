@@ -20,6 +20,8 @@ ROOT = Path(__file__).resolve().parents[1]
 PACKAGE = ROOT / "src" / "geometric_ir"
 ADAPTERS = PACKAGE / "adapters"
 NATIVE = ("OCP", "pxr", "cadquery")
+#: Must not be loaded by `import geometric_ir` either.
+NOT_LOADED = NATIVE + ("jsonschema",)
 
 
 def _imported_modules(path: Path) -> set[str]:
@@ -50,20 +52,25 @@ def test_core_modules_exist():
 
 
 @pytest.mark.parametrize("path", _core_modules(), ids=lambda p: str(p.relative_to(PACKAGE)))
-def test_core_never_imports_native_libraries_or_adapters(path):
-    """Anywhere in a core module, not just at top level: the rule is easier to audit that way."""
-    bad = {
-        name
-        for name in _imported_modules(path)
-        if name.split(".")[0] in NATIVE or name == "geometric_ir.adapters" or name.startswith("geometric_ir.adapters.")
-    }
+def test_core_imports_only_the_standard_library(path):
+    """Anywhere in a core module, not just at top level: the rule is easier to audit that way.
+
+    Stricter than ADR 0001 requires (no OCP / pxr): the core has no third-party imports at all,
+    which also keeps test-only tools such as jsonschema out of it (ADR 0005)."""
+    bad = set()
+    for name in _imported_modules(path):
+        top = name.split(".")[0]
+        if name == "geometric_ir.adapters" or name.startswith("geometric_ir.adapters."):
+            bad.add(name)
+        elif top != "geometric_ir" and top not in sys.stdlib_module_names and top != "__future__":
+            bad.add(name)
     assert not bad, f"{path.relative_to(ROOT)} imports {sorted(bad)}"
 
 
 def test_import_does_not_load_native_libraries():
     code = (
         "import sys, geometric_ir; "
-        f"loaded = [m for m in {NATIVE!r} if m in sys.modules]; "
+        f"loaded = [m for m in {NOT_LOADED!r} if m in sys.modules]; "
         "print(','.join(loaded))"
     )
     out = subprocess.run([sys.executable, "-c", code], check=True, capture_output=True, text=True)

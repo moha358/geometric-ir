@@ -3,7 +3,7 @@
 A lightweight intermediate representation for **correspondence, provenance, and geometric assertions** across CAD B-Rep (STEP / OCCT), OpenUSD, and engineering verification tools.
 [日本語の概要](README.ja.md)
 
-> Status: **v0.1 in development** — scope, data-model specifications, and architecture decision records (ADRs 0001–0004) are in place, together with the package skeleton and the core-only / adapter environments. The IR data model, schema validation, OCCT adapter, and revision matching are not yet implemented. See [ROADMAP.md](ROADMAP.md) and [known limitations](docs/known-limitations.md).
+> Status: **v0.1 in development** — scope, data-model specifications, and architecture decision records (ADRs 0001–0004) are in place, together with the pure-Python data model, strict JSON reading/writing, schema validation (with a published JSON Schema), and the core-only / adapter environments. The OCCT adapter, revision matching, and relation analysis are not yet implemented. See [ROADMAP.md](ROADMAP.md) and [known limitations](docs/known-limitations.md).
 
 ## Motivation
 Industrial workflows pass 3D models across fundamentally different representations:
@@ -50,6 +50,7 @@ Environments are managed with [pixi](https://pixi.sh) and locked in `pixi.lock` 
 
 ```bash
 pixi run -e core test   # pure-Python core only: no OCP, no pxr (ADR 0001)
+pixi run -e core geometric-ir validate examples/fixture.ir.json
 pixi run smoke          # default environment: OCCT (OCP via cadquery) + OpenUSD (usd-core)
 pixi run test
 ```

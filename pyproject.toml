@@ -15,6 +15,9 @@ requires-python = ">=3.12"
 # pixi `default` environment and are intentionally not listed here: OCP has no PyPI package.
 dependencies = []
 
+[project.scripts]
+geometric-ir = "geometric_ir.__main__:main"
+
 [tool.hatch.build.targets.wheel]
 packages = ["src/geometric_ir"]
 

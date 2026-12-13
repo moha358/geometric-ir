@@ -4,7 +4,43 @@ The core package is pure Python. It must never import ``OCP`` (OCCT) or ``pxr`` 
 native bindings live only in ``geometric_ir.adapters`` submodules (ADR 0001).
 """
 
-__version__ = "0.1.0.dev0"
-SCHEMA_VERSION = "0.1"
+from .io import IRFormatError, dump, dumps, load, loads
+from .model import (
+    IDENTITY,
+    BRep,
+    Discretisation,
+    DiscretisationSettings,
+    DiscretisedDefinition,
+    Document,
+    EdgeRecord,
+    Extractor,
+    FacePatch,
+    FaceRecord,
+    Inferred,
+    MassProperties,
+    Observed,
+    Occurrence,
+    PartDefinition,
+    PersistentId,
+    Provenance,
+    TopologyCounts,
+)
+from .validate import SCHEMA_VERSION, ValidationError, ValidationIssue, check, validate
 
-__all__ = ["SCHEMA_VERSION", "__version__"]
+__version__ = "0.1.0.dev0"
+
+
+def json_schema_path():
+    """Path-like resource of the published JSON Schema for schema_version 0.1 (structure only)."""
+    from importlib.resources import files
+
+    return files(__name__) / "schema" / "ir-0.1.schema.json"
+
+
+__all__ = [
+    "IDENTITY", "SCHEMA_VERSION", "BRep", "Discretisation", "DiscretisationSettings", "DiscretisedDefinition",
+    "Document", "EdgeRecord", "Extractor", "FacePatch", "FaceRecord", "IRFormatError", "Inferred",
+    "MassProperties", "Observed", "Occurrence", "PartDefinition", "PersistentId", "Provenance",
+    "TopologyCounts", "ValidationError", "ValidationIssue", "__version__", "check", "dump", "dumps",
+    "json_schema_path", "load", "loads", "validate",
+]

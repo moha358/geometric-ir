@@ -7,6 +7,9 @@ platforms = ["osx-arm64", "linux-64", "linux-aarch64"]
 [dependencies]
 python = "3.12.*"
 pytest = "*"
+# Test-only: cross-checks the published JSON Schema against geometric_ir.validate (ADR 0005).
+# Never imported by the core package.
+jsonschema = "*"
 
 [pypi-dependencies]
 geometric-ir = { path = ".", editable = true }

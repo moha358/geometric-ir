@@ -98,7 +98,7 @@ When tessellation is run, `discretisation` records settings and per-face approxi
   - `area_brep_mm2`: float
   - `area_mesh_mm2`: float
   - `area_rel_error`: float | null
-  - `face_patches`: list of `{ "face_id": "f0", "triangles": int, "deflection_mm": float, "missing": bool }`
+  - `face_patches`: list of `{ "face_id": "f0", "triangles": int, "deflection_mm": float | null, "missing": bool }`, one per B-Rep face of the definition (`deflection_mm` is `null` exactly when `missing` is `true`, and a missing face has `triangles: 0`)
 
 In-memory mesh buffers (`MeshBuffer` keyed by `def_id` and `face_id` triangle ranges) are passed directly in Python when piping `OCCT Adapter -> USD Writer` in a single process.
 
@@ -113,6 +113,8 @@ Computed over `observed` data by named, versioned detectors with explicit tolera
   - `detector`: `{ "name": "analytic_face_relations", "version": "0.1" }`
 - `features`: candidate engineering features (e.g. `cylindrical_bore_candidate` formed by one or more coaxial inward cylindrical faces), always marked as candidates rather than authored CAD features.
 
+Not yet enforced: in the current implementation `inferred.relations`, `inferred.features`, and `assertions` are validated only as lists of objects. Their item structure will be enforced once the relation analyser that produces them exists (v0.1 completion criterion 4).
+
 ## 7. Cross-Revision Occurrence Matching on IR
 Matching an old IR document (`rev_a.ir.json`, or a saved part-map projection) against a new IR document (`rev_b.ir.json`) runs in pure Python per matched parent assembly, in strict evidence order:
 1. **`uuid`**: 1:1 match on `persistent_id` (`ap242_uuid`). When the new revision carries UUIDs, a missing old UUID is immediately classified `removed` without falling back to weaker signals.
@@ -121,3 +123,19 @@ Matching an old IR document (`rev_a.ir.json`, or a saved part-map projection) ag
 4. **`renamed`**: parts only; same `fingerprint` and `transform`, unique both ways, and neither the old nor new name survives among siblings.
 
 Unmatched old occurrences with surviving same-name or same-fingerprint candidates are classified `ambiguous`; those without candidates are `removed`. Sibling order is never consulted.
+
+## 8. Validation
+`geometric_ir.validate` implements this specification ([ADR 0005](../adr/0005-schema-validation.md)); the structural part is also published as JSON Schema in `src/geometric_ir/schema/ir-0.1.schema.json`. A synthetic example document is in [`examples/fixture.ir.json`](../../examples/fixture.ir.json).
+
+**Structure** (validator and JSON Schema): types, required fields, and enums as listed above; no unknown fields at any level; numbers finite; `source_file` is a base name; `source_sha256` is 64 lower-case hex digits and `fingerprint` 16; colours within `[0, 1]`; `transform` has 16 numbers; areas, lengths, counts, and deflections are non-negative; radii and tessellation settings are positive; `semi_angle_rad` lies in `(0, π/2)`; each `surface_type` has exactly its listed `parameters` (none for `bspline` / `other`).
+
+**Consistency** (validator only):
+- `occ_id` is unique in the document; `def_id` equals its key in `observed.definitions`.
+- A `part` occurrence refers to an existing definition and has no children; an `assembly` occurrence has `definition_id: null`. Every definition is used by at least one occurrence.
+- `face_id` and `edge_id` are unique within their definition; `adjacent_faces` refer to faces of the same definition.
+- `normal` and `axis_dir` have unit length within `1e-9`.
+- `bbox_min_mm` does not exceed `bbox_max_mm` in any axis.
+- `topology_counts.faces` / `.edges` equal the number of `brep.faces` / `brep.edges` records.
+- `discretisation.definitions` keys are existing definitions; `face_patches` cover each face of the definition exactly once; `faces_total`, `faces_missing`, and `triangles_total` equal the corresponding counts and sum over `face_patches`.
+
+Reading rejects duplicate JSON object keys and `NaN` / `Infinity`. Writing validates first.
