@@ -35,3 +35,4 @@ core = { features = ["core-only"], solve-group = "default" }
 [tasks]
 test = "pytest -q"
 smoke = "python scripts/smoke_test.py"
+gen-ir = "python scripts/gen_pair_ir.py"

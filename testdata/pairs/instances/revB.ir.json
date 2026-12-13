@@ -1,0 +1,729 @@
+{
+  "schema_version": "0.1",
+  "provenance": {
+    "source_file": "revB.step",
+    "source_sha256": "d11e487750032396c716bb3c95e2bb6a4dfaf61ca5ce125011684685e07f0130",
+    "source_format": "STEP",
+    "source_length_unit": "mm",
+    "extractor": {
+      "name": "geometric-ir-occt",
+      "version": "0.1.0.dev0",
+      "kernel": "OCCT (OCP 7.9.3.1)"
+    },
+    "warnings": []
+  },
+  "observed": {
+    "root": {
+      "occ_id": "occ_0",
+      "name": "Plate",
+      "kind": "assembly",
+      "definition_id": null,
+      "transform": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1
+      ],
+      "color": null,
+      "source_label": "0:1:1:1",
+      "persistent_id": null,
+      "children": [
+        {
+          "occ_id": "occ_1",
+          "name": "Base",
+          "kind": "part",
+          "definition_id": "def_0",
+          "transform": [
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ],
+          "color": null,
+          "source_label": "0:1:1:1:1",
+          "persistent_id": null,
+          "children": []
+        },
+        {
+          "occ_id": "occ_2",
+          "name": "Bolt",
+          "kind": "part",
+          "definition_id": "def_1",
+          "transform": [
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            -45.0,
+            30.0,
+            5.0,
+            1.0
+          ],
+          "color": null,
+          "source_label": "0:1:1:1:2",
+          "persistent_id": null,
+          "children": []
+        },
+        {
+          "occ_id": "occ_3",
+          "name": "Bolt",
+          "kind": "part",
+          "definition_id": "def_1",
+          "transform": [
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            -15.0,
+            30.0,
+            5.0,
+            1.0
+          ],
+          "color": null,
+          "source_label": "0:1:1:1:3",
+          "persistent_id": null,
+          "children": []
+        },
+        {
+          "occ_id": "occ_4",
+          "name": "Bolt",
+          "kind": "part",
+          "definition_id": "def_1",
+          "transform": [
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            15.0,
+            30.0,
+            5.0,
+            1.0
+          ],
+          "color": null,
+          "source_label": "0:1:1:1:4",
+          "persistent_id": null,
+          "children": []
+        },
+        {
+          "occ_id": "occ_5",
+          "name": "Bolt",
+          "kind": "part",
+          "definition_id": "def_1",
+          "transform": [
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            45.0,
+            30.0,
+            5.0,
+            1.0
+          ],
+          "color": null,
+          "source_label": "0:1:1:1:5",
+          "persistent_id": null,
+          "children": []
+        },
+        {
+          "occ_id": "occ_6",
+          "name": "Bolt",
+          "kind": "part",
+          "definition_id": "def_1",
+          "transform": [
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            -45.0,
+            -30.0,
+            5.0,
+            1.0
+          ],
+          "color": null,
+          "source_label": "0:1:1:1:6",
+          "persistent_id": null,
+          "children": []
+        },
+        {
+          "occ_id": "occ_7",
+          "name": "Bolt",
+          "kind": "part",
+          "definition_id": "def_1",
+          "transform": [
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            45.0,
+            -30.0,
+            5.0,
+            1.0
+          ],
+          "color": null,
+          "source_label": "0:1:1:1:7",
+          "persistent_id": null,
+          "children": []
+        }
+      ]
+    },
+    "definitions": {
+      "def_0": {
+        "def_id": "def_0",
+        "name": "Base",
+        "source_label": "0:1:1:2",
+        "color": [
+          0.31854677200317383,
+          0.31854677200317383,
+          0.38005632162094116
+        ],
+        "mass_properties": {
+          "volume_mm3": 96000.0,
+          "area_mm2": 23200.0,
+          "center_of_mass_mm": [
+            -3.256226595535886e-16,
+            -4.736951571734001e-16,
+            -7.579122514774402e-17
+          ],
+          "bbox_min_mm": [
+            -60.0,
+            -40.0,
+            -5.0
+          ],
+          "bbox_max_mm": [
+            60.0,
+            40.0,
+            5.0
+          ]
+        },
+        "topology_counts": {
+          "solids": 1,
+          "shells": 1,
+          "faces": 6,
+          "edges": 12,
+          "vertices": 8
+        },
+        "fingerprint": "a809cf66b332b437",
+        "brep": {
+          "is_closed_solid": true,
+          "faces": [
+            {
+              "face_id": "f0",
+              "surface_type": "plane",
+              "orientation": "reversed",
+              "area_mm2": 799.9999999999999,
+              "parameters": {
+                "origin_mm": [
+                  -60.0,
+                  -40.0,
+                  -5.0
+                ],
+                "normal": [
+                  -1.0,
+                  -0.0,
+                  -0.0
+                ]
+              }
+            },
+            {
+              "face_id": "f1",
+              "surface_type": "plane",
+              "orientation": "forward",
+              "area_mm2": 799.9999999999999,
+              "parameters": {
+                "origin_mm": [
+                  60.0,
+                  -40.0,
+                  -5.0
+                ],
+                "normal": [
+                  1.0,
+                  0.0,
+                  0.0
+                ]
+              }
+            },
+            {
+              "face_id": "f2",
+              "surface_type": "plane",
+              "orientation": "reversed",
+              "area_mm2": 1199.9999999999998,
+              "parameters": {
+                "origin_mm": [
+                  -60.0,
+                  -40.0,
+                  -5.0
+                ],
+                "normal": [
+                  -0.0,
+                  -1.0,
+                  -0.0
+                ]
+              }
+            },
+            {
+              "face_id": "f3",
+              "surface_type": "plane",
+              "orientation": "forward",
+              "area_mm2": 1199.9999999999998,
+              "parameters": {
+                "origin_mm": [
+                  -60.0,
+                  40.0,
+                  -5.0
+                ],
+                "normal": [
+                  0.0,
+                  1.0,
+                  0.0
+                ]
+              }
+            },
+            {
+              "face_id": "f4",
+              "surface_type": "plane",
+              "orientation": "reversed",
+              "area_mm2": 9600.0,
+              "parameters": {
+                "origin_mm": [
+                  -60.0,
+                  -40.0,
+                  -5.0
+                ],
+                "normal": [
+                  -0.0,
+                  -0.0,
+                  -1.0
+                ]
+              }
+            },
+            {
+              "face_id": "f5",
+              "surface_type": "plane",
+              "orientation": "forward",
+              "area_mm2": 9600.0,
+              "parameters": {
+                "origin_mm": [
+                  -60.0,
+                  -40.0,
+                  5.0
+                ],
+                "normal": [
+                  0.0,
+                  0.0,
+                  1.0
+                ]
+              }
+            }
+          ],
+          "edges": [
+            {
+              "edge_id": "e0",
+              "curve_type": "line",
+              "length_mm": 10.0,
+              "adjacent_faces": [
+                "f0",
+                "f2"
+              ],
+              "is_seam": false
+            },
+            {
+              "edge_id": "e1",
+              "curve_type": "line",
+              "length_mm": 80.0,
+              "adjacent_faces": [
+                "f0",
+                "f4"
+              ],
+              "is_seam": false
+            },
+            {
+              "edge_id": "e2",
+              "curve_type": "line",
+              "length_mm": 10.0,
+              "adjacent_faces": [
+                "f0",
+                "f3"
+              ],
+              "is_seam": false
+            },
+            {
+              "edge_id": "e3",
+              "curve_type": "line",
+              "length_mm": 80.0,
+              "adjacent_faces": [
+                "f0",
+                "f5"
+              ],
+              "is_seam": false
+            },
+            {
+              "edge_id": "e4",
+              "curve_type": "line",
+              "length_mm": 10.0,
+              "adjacent_faces": [
+                "f1",
+                "f2"
+              ],
+              "is_seam": false
+            },
+            {
+              "edge_id": "e5",
+              "curve_type": "line",
+              "length_mm": 80.0,
+              "adjacent_faces": [
+                "f1",
+                "f4"
+              ],
+              "is_seam": false
+            },
+            {
+              "edge_id": "e6",
+              "curve_type": "line",
+              "length_mm": 10.0,
+              "adjacent_faces": [
+                "f1",
+                "f3"
+              ],
+              "is_seam": false
+            },
+            {
+              "edge_id": "e7",
+              "curve_type": "line",
+              "length_mm": 80.0,
+              "adjacent_faces": [
+                "f1",
+                "f5"
+              ],
+              "is_seam": false
+            },
+            {
+              "edge_id": "e8",
+              "curve_type": "line",
+              "length_mm": 120.0,
+              "adjacent_faces": [
+                "f2",
+                "f4"
+              ],
+              "is_seam": false
+            },
+            {
+              "edge_id": "e9",
+              "curve_type": "line",
+              "length_mm": 120.0,
+              "adjacent_faces": [
+                "f2",
+                "f5"
+              ],
+              "is_seam": false
+            },
+            {
+              "edge_id": "e10",
+              "curve_type": "line",
+              "length_mm": 120.0,
+              "adjacent_faces": [
+                "f3",
+                "f4"
+              ],
+              "is_seam": false
+            },
+            {
+              "edge_id": "e11",
+              "curve_type": "line",
+              "length_mm": 120.0,
+              "adjacent_faces": [
+                "f3",
+                "f5"
+              ],
+              "is_seam": false
+            }
+          ]
+        }
+      },
+      "def_1": {
+        "def_id": "def_1",
+        "name": "Bolt",
+        "source_label": "0:1:1:3",
+        "color": [
+          0.03310476616024971,
+          0.03310476616024971,
+          0.03310476616024971
+        ],
+        "mass_properties": {
+          "volume_mm3": 565.4866776461628,
+          "area_mm2": 433.5397861954163,
+          "center_of_mass_mm": [
+            -9.04691109394067e-16,
+            5.867096473183477e-17,
+            10.0
+          ],
+          "bbox_min_mm": [
+            -3.0,
+            -3.0,
+            0.0
+          ],
+          "bbox_max_mm": [
+            3.0,
+            3.0,
+            20.0
+          ]
+        },
+        "topology_counts": {
+          "solids": 1,
+          "shells": 1,
+          "faces": 3,
+          "edges": 3,
+          "vertices": 2
+        },
+        "fingerprint": "d64145a068221050",
+        "brep": {
+          "is_closed_solid": true,
+          "faces": [
+            {
+              "face_id": "f0",
+              "surface_type": "cylinder",
+              "orientation": "forward",
+              "area_mm2": 376.9911184308,
+              "parameters": {
+                "axis_origin_mm": [
+                  0.0,
+                  0.0,
+                  0.0
+                ],
+                "axis_dir": [
+                  -0.0,
+                  -0.0,
+                  -1.0
+                ],
+                "radius_mm": 3.0,
+                "sense": "outward"
+              }
+            },
+            {
+              "face_id": "f1",
+              "surface_type": "plane",
+              "orientation": "reversed",
+              "area_mm2": 28.274333882308138,
+              "parameters": {
+                "origin_mm": [
+                  -1.709300165674e-16,
+                  1.054420088418e-16,
+                  0.0
+                ],
+                "normal": [
+                  -0.0,
+                  -0.0,
+                  -1.0
+                ]
+              }
+            },
+            {
+              "face_id": "f2",
+              "surface_type": "plane",
+              "orientation": "forward",
+              "area_mm2": 28.274333882308138,
+              "parameters": {
+                "origin_mm": [
+                  -1.709300165674e-16,
+                  1.054420088418e-16,
+                  20.0
+                ],
+                "normal": [
+                  0.0,
+                  0.0,
+                  1.0
+                ]
+              }
+            }
+          ],
+          "edges": [
+            {
+              "edge_id": "e0",
+              "curve_type": "circle",
+              "length_mm": 18.849555921538762,
+              "adjacent_faces": [
+                "f0",
+                "f1"
+              ],
+              "is_seam": false
+            },
+            {
+              "edge_id": "e1",
+              "curve_type": "line",
+              "length_mm": 20.0,
+              "adjacent_faces": [
+                "f0"
+              ],
+              "is_seam": true
+            },
+            {
+              "edge_id": "e2",
+              "curve_type": "circle",
+              "length_mm": 18.849555921538762,
+              "adjacent_faces": [
+                "f0",
+                "f2"
+              ],
+              "is_seam": false
+            }
+          ]
+        }
+      }
+    }
+  },
+  "discretisation": {
+    "settings": {
+      "linear_deflection_mm": 0.1,
+      "angular_deflection_rad": 0.5
+    },
+    "definitions": {
+      "def_0": {
+        "triangles_total": 12,
+        "faces_total": 6,
+        "faces_missing": 0,
+        "max_deflection_mm": 1.790180836524724e-15,
+        "area_brep_mm2": 23200.0,
+        "area_mesh_mm2": 23200.0,
+        "area_rel_error": 0.0,
+        "face_patches": [
+          {
+            "face_id": "f0",
+            "triangles": 2,
+            "deflection_mm": 1.790180836524724e-15,
+            "missing": false
+          },
+          {
+            "face_id": "f1",
+            "triangles": 2,
+            "deflection_mm": 1.790180836524724e-15,
+            "missing": false
+          },
+          {
+            "face_id": "f2",
+            "triangles": 2,
+            "deflection_mm": 2.220446049250313e-16,
+            "missing": false
+          },
+          {
+            "face_id": "f3",
+            "triangles": 2,
+            "deflection_mm": 2.220446049250313e-16,
+            "missing": false
+          },
+          {
+            "face_id": "f4",
+            "triangles": 2,
+            "deflection_mm": 1.7763568394002505e-15,
+            "missing": false
+          },
+          {
+            "face_id": "f5",
+            "triangles": 2,
+            "deflection_mm": 1.7763568394002505e-15,
+            "missing": false
+          }
+        ]
+      },
+      "def_1": {
+        "triangles_total": 100,
+        "faces_total": 3,
+        "faces_missing": 0,
+        "max_deflection_mm": 0.02187337770583851,
+        "area_brep_mm2": 433.5397861954163,
+        "area_mesh_mm2": 432.0743078398962,
+        "area_rel_error": 0.00338026267065491,
+        "face_patches": [
+          {
+            "face_id": "f0",
+            "triangles": 52,
+            "deflection_mm": 0.02187337770583851,
+            "missing": false
+          },
+          {
+            "face_id": "f1",
+            "triangles": 24,
+            "deflection_mm": 4.965068306494546e-16,
+            "missing": false
+          },
+          {
+            "face_id": "f2",
+            "triangles": 24,
+            "deflection_mm": 4.965068306494546e-16,
+            "missing": false
+          }
+        ]
+      }
+    }
+  }
+}

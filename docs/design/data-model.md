@@ -66,7 +66,7 @@ Each shared STEP product with geometry appears once under `observed.definitions[
   - `bbox_min_mm`: `[x0, y0, z0]`, `bbox_max_mm`: `[x1, y1, z1]`
 - `topology_counts`: `{ "solids": int, "shells": int, "faces": int, "edges": int, "vertices": int }`
 - `fingerprint`: 16-char hex digest of rounded global mass/bounding-box/topology properties (compatible with `cad-to-usd-bridge`'s shape fingerprint, used only as one matching signal alongside name and placement).
-- `brep`:
+- `brep` (face and edge IDs are the 0-based indices of the unique faces / edges of the definition's shape, in OCCT's indexed-map order):
   - `is_closed_solid`: boolean (`true` when every shell is closed and orientable as reported by the kernel).
   - `faces`: list of `FaceRecord`:
     - `face_id`: snapshot-local ID (`"f0"`, `"f1"`, …).
@@ -123,6 +123,10 @@ Matching an old IR document (`rev_a.ir.json`, or a saved part-map projection) ag
 4. **`renamed`**: parts only; same `fingerprint` and `transform`, unique both ways, and neither the old nor new name survives among siblings.
 
 Unmatched old occurrences with surviving same-name or same-fingerprint candidates are classified `ambiguous`; those without candidates are `removed`. Sibling order is never consulted.
+
+Implemented in `geometric_ir.matching` (`geometric-ir match OLD NEW`). The two roots are always matched (rule `root`); descendants of an `ambiguous` or `removed` occurrence are `removed` with it, and unmatched new occurrences and their descendants are `added`. Placement is compared entry by entry on the 16 transform values within `1e-4`. Matched occurrences report `changes` (`renamed`, `moved`, `shape_changed`). Each occurrence of either document appears in exactly one decision. Siblings with identical signals are told apart by object identity, never by position.
+
+**Parity.** On the nine synthetic revision pairs of cad-to-usd-bridge, every decision (status, rule, changes, and which occurrence is matched to which) is identical to cad-to-usd-bridge's, and the edit-retention metrics computed from the decisions equal its published results: 0 mis-inherited, 46/47 maintained, 13/13 with explicit IDs, 8 held (7 correct, 1 over-hold) ([testdata](../../testdata/README.md)).
 
 ## 8. Validation
 `geometric_ir.validate` implements this specification ([ADR 0005](../adr/0005-schema-validation.md)); the structural part is also published as JSON Schema in `src/geometric_ir/schema/ir-0.1.schema.json`. A synthetic example document is in [`examples/fixture.ir.json`](../../examples/fixture.ir.json).

@@ -6,7 +6,7 @@
 
 ## 現状（v0.1 開発中）
 - スコープ定義、データモデル仕様、検証報告の最小契約仕様、および初期アーキテクチャ決定記録（ADR 0001〜0004）を策定済みです。
-- 純Pythonのデータモデル、厳密なJSON読み書き、スキーマ検証（JSON Schemaも公開）と、コア専用（ネイティブ依存なし）／アダプタ（OCCT・OpenUSD）の2つの pixi 環境を用意しました。OCCTアダプタ、改版照合、関係推論は未実装です（[ROADMAP.md](ROADMAP.md)、[既知の制約](docs/known-limitations.md)）。
+- 純Pythonのデータモデル、厳密なJSON読み書き、スキーマ検証（JSON Schemaも公開）と、コア専用（ネイティブ依存なし）／アダプタ（OCCT・OpenUSD）の2つの pixi 環境を用意しました。OCCTアダプタ（STEP → `.ir.json`）と改版間の部品出現照合も実装済みで、cad-to-usd-bridge の合成改版ペア9組で判断がすべて一致することを確認しています。関係推論と検証報告は未実装です（[ROADMAP.md](ROADMAP.md)、[既知の制約](docs/known-limitations.md)）。
 
 ## 設計方針
 1. **既存規格を置き換えない**: STEP AP242、OCCT XDE、OpenUSD の代替ではなく、変換や解析をまたいで来歴と対応を追跡するための補助層に徹します。
