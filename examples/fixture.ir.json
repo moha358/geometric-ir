@@ -839,5 +839,652 @@
         ]
       }
     }
-  }
+  },
+  "inferred": {
+    "relations": [
+      {
+        "kind": "parallel_faces",
+        "definition_id": "def_0",
+        "subjects": [
+          "f0",
+          "f1"
+        ],
+        "metrics": {
+          "angle_error_rad": 0.0,
+          "signed_distance_mm": -10.0,
+          "normal_dot": -1.0
+        },
+        "tolerance": {
+          "angle_rad": 1e-06,
+          "distance_mm": 0.0001
+        },
+        "detector": {
+          "name": "analytic_face_relations",
+          "version": "0.1"
+        }
+      },
+      {
+        "kind": "perpendicular_faces",
+        "definition_id": "def_0",
+        "subjects": [
+          "f0",
+          "f2"
+        ],
+        "metrics": {
+          "angle_error_rad": 0.0
+        },
+        "tolerance": {
+          "angle_rad": 1e-06,
+          "distance_mm": 0.0001
+        },
+        "detector": {
+          "name": "analytic_face_relations",
+          "version": "0.1"
+        }
+      },
+      {
+        "kind": "perpendicular_faces",
+        "definition_id": "def_0",
+        "subjects": [
+          "f0",
+          "f3"
+        ],
+        "metrics": {
+          "angle_error_rad": 0.0
+        },
+        "tolerance": {
+          "angle_rad": 1e-06,
+          "distance_mm": 0.0001
+        },
+        "detector": {
+          "name": "analytic_face_relations",
+          "version": "0.1"
+        }
+      },
+      {
+        "kind": "perpendicular_faces",
+        "definition_id": "def_0",
+        "subjects": [
+          "f0",
+          "f4"
+        ],
+        "metrics": {
+          "angle_error_rad": 0.0
+        },
+        "tolerance": {
+          "angle_rad": 1e-06,
+          "distance_mm": 0.0001
+        },
+        "detector": {
+          "name": "analytic_face_relations",
+          "version": "0.1"
+        }
+      },
+      {
+        "kind": "perpendicular_faces",
+        "definition_id": "def_0",
+        "subjects": [
+          "f0",
+          "f5"
+        ],
+        "metrics": {
+          "angle_error_rad": 0.0
+        },
+        "tolerance": {
+          "angle_rad": 1e-06,
+          "distance_mm": 0.0001
+        },
+        "detector": {
+          "name": "analytic_face_relations",
+          "version": "0.1"
+        }
+      },
+      {
+        "kind": "perpendicular_faces",
+        "definition_id": "def_0",
+        "subjects": [
+          "f1",
+          "f2"
+        ],
+        "metrics": {
+          "angle_error_rad": 0.0
+        },
+        "tolerance": {
+          "angle_rad": 1e-06,
+          "distance_mm": 0.0001
+        },
+        "detector": {
+          "name": "analytic_face_relations",
+          "version": "0.1"
+        }
+      },
+      {
+        "kind": "perpendicular_faces",
+        "definition_id": "def_0",
+        "subjects": [
+          "f1",
+          "f3"
+        ],
+        "metrics": {
+          "angle_error_rad": 0.0
+        },
+        "tolerance": {
+          "angle_rad": 1e-06,
+          "distance_mm": 0.0001
+        },
+        "detector": {
+          "name": "analytic_face_relations",
+          "version": "0.1"
+        }
+      },
+      {
+        "kind": "perpendicular_faces",
+        "definition_id": "def_0",
+        "subjects": [
+          "f1",
+          "f4"
+        ],
+        "metrics": {
+          "angle_error_rad": 0.0
+        },
+        "tolerance": {
+          "angle_rad": 1e-06,
+          "distance_mm": 0.0001
+        },
+        "detector": {
+          "name": "analytic_face_relations",
+          "version": "0.1"
+        }
+      },
+      {
+        "kind": "perpendicular_faces",
+        "definition_id": "def_0",
+        "subjects": [
+          "f1",
+          "f5"
+        ],
+        "metrics": {
+          "angle_error_rad": 0.0
+        },
+        "tolerance": {
+          "angle_rad": 1e-06,
+          "distance_mm": 0.0001
+        },
+        "detector": {
+          "name": "analytic_face_relations",
+          "version": "0.1"
+        }
+      },
+      {
+        "kind": "parallel_faces",
+        "definition_id": "def_0",
+        "subjects": [
+          "f2",
+          "f3"
+        ],
+        "metrics": {
+          "angle_error_rad": 0.0,
+          "signed_distance_mm": -20.0,
+          "normal_dot": -1.0
+        },
+        "tolerance": {
+          "angle_rad": 1e-06,
+          "distance_mm": 0.0001
+        },
+        "detector": {
+          "name": "analytic_face_relations",
+          "version": "0.1"
+        }
+      },
+      {
+        "kind": "perpendicular_faces",
+        "definition_id": "def_0",
+        "subjects": [
+          "f2",
+          "f4"
+        ],
+        "metrics": {
+          "angle_error_rad": 0.0
+        },
+        "tolerance": {
+          "angle_rad": 1e-06,
+          "distance_mm": 0.0001
+        },
+        "detector": {
+          "name": "analytic_face_relations",
+          "version": "0.1"
+        }
+      },
+      {
+        "kind": "perpendicular_faces",
+        "definition_id": "def_0",
+        "subjects": [
+          "f2",
+          "f5"
+        ],
+        "metrics": {
+          "angle_error_rad": 0.0
+        },
+        "tolerance": {
+          "angle_rad": 1e-06,
+          "distance_mm": 0.0001
+        },
+        "detector": {
+          "name": "analytic_face_relations",
+          "version": "0.1"
+        }
+      },
+      {
+        "kind": "perpendicular_faces",
+        "definition_id": "def_0",
+        "subjects": [
+          "f3",
+          "f4"
+        ],
+        "metrics": {
+          "angle_error_rad": 0.0
+        },
+        "tolerance": {
+          "angle_rad": 1e-06,
+          "distance_mm": 0.0001
+        },
+        "detector": {
+          "name": "analytic_face_relations",
+          "version": "0.1"
+        }
+      },
+      {
+        "kind": "perpendicular_faces",
+        "definition_id": "def_0",
+        "subjects": [
+          "f3",
+          "f5"
+        ],
+        "metrics": {
+          "angle_error_rad": 0.0
+        },
+        "tolerance": {
+          "angle_rad": 1e-06,
+          "distance_mm": 0.0001
+        },
+        "detector": {
+          "name": "analytic_face_relations",
+          "version": "0.1"
+        }
+      },
+      {
+        "kind": "parallel_faces",
+        "definition_id": "def_0",
+        "subjects": [
+          "f4",
+          "f5"
+        ],
+        "metrics": {
+          "angle_error_rad": 0.0,
+          "signed_distance_mm": -30.0,
+          "normal_dot": -1.0
+        },
+        "tolerance": {
+          "angle_rad": 1e-06,
+          "distance_mm": 0.0001
+        },
+        "detector": {
+          "name": "analytic_face_relations",
+          "version": "0.1"
+        }
+      },
+      {
+        "kind": "parallel_faces",
+        "definition_id": "def_1",
+        "subjects": [
+          "f0",
+          "f1"
+        ],
+        "metrics": {
+          "angle_error_rad": 0.0,
+          "signed_distance_mm": -10.0,
+          "normal_dot": -1.0
+        },
+        "tolerance": {
+          "angle_rad": 1e-06,
+          "distance_mm": 0.0001
+        },
+        "detector": {
+          "name": "analytic_face_relations",
+          "version": "0.1"
+        }
+      },
+      {
+        "kind": "perpendicular_faces",
+        "definition_id": "def_1",
+        "subjects": [
+          "f0",
+          "f2"
+        ],
+        "metrics": {
+          "angle_error_rad": 0.0
+        },
+        "tolerance": {
+          "angle_rad": 1e-06,
+          "distance_mm": 0.0001
+        },
+        "detector": {
+          "name": "analytic_face_relations",
+          "version": "0.1"
+        }
+      },
+      {
+        "kind": "perpendicular_faces",
+        "definition_id": "def_1",
+        "subjects": [
+          "f0",
+          "f3"
+        ],
+        "metrics": {
+          "angle_error_rad": 0.0
+        },
+        "tolerance": {
+          "angle_rad": 1e-06,
+          "distance_mm": 0.0001
+        },
+        "detector": {
+          "name": "analytic_face_relations",
+          "version": "0.1"
+        }
+      },
+      {
+        "kind": "perpendicular_faces",
+        "definition_id": "def_1",
+        "subjects": [
+          "f0",
+          "f4"
+        ],
+        "metrics": {
+          "angle_error_rad": 0.0
+        },
+        "tolerance": {
+          "angle_rad": 1e-06,
+          "distance_mm": 0.0001
+        },
+        "detector": {
+          "name": "analytic_face_relations",
+          "version": "0.1"
+        }
+      },
+      {
+        "kind": "perpendicular_faces",
+        "definition_id": "def_1",
+        "subjects": [
+          "f0",
+          "f5"
+        ],
+        "metrics": {
+          "angle_error_rad": 0.0
+        },
+        "tolerance": {
+          "angle_rad": 1e-06,
+          "distance_mm": 0.0001
+        },
+        "detector": {
+          "name": "analytic_face_relations",
+          "version": "0.1"
+        }
+      },
+      {
+        "kind": "perpendicular_faces",
+        "definition_id": "def_1",
+        "subjects": [
+          "f1",
+          "f2"
+        ],
+        "metrics": {
+          "angle_error_rad": 0.0
+        },
+        "tolerance": {
+          "angle_rad": 1e-06,
+          "distance_mm": 0.0001
+        },
+        "detector": {
+          "name": "analytic_face_relations",
+          "version": "0.1"
+        }
+      },
+      {
+        "kind": "perpendicular_faces",
+        "definition_id": "def_1",
+        "subjects": [
+          "f1",
+          "f3"
+        ],
+        "metrics": {
+          "angle_error_rad": 0.0
+        },
+        "tolerance": {
+          "angle_rad": 1e-06,
+          "distance_mm": 0.0001
+        },
+        "detector": {
+          "name": "analytic_face_relations",
+          "version": "0.1"
+        }
+      },
+      {
+        "kind": "perpendicular_faces",
+        "definition_id": "def_1",
+        "subjects": [
+          "f1",
+          "f4"
+        ],
+        "metrics": {
+          "angle_error_rad": 0.0
+        },
+        "tolerance": {
+          "angle_rad": 1e-06,
+          "distance_mm": 0.0001
+        },
+        "detector": {
+          "name": "analytic_face_relations",
+          "version": "0.1"
+        }
+      },
+      {
+        "kind": "perpendicular_faces",
+        "definition_id": "def_1",
+        "subjects": [
+          "f1",
+          "f5"
+        ],
+        "metrics": {
+          "angle_error_rad": 0.0
+        },
+        "tolerance": {
+          "angle_rad": 1e-06,
+          "distance_mm": 0.0001
+        },
+        "detector": {
+          "name": "analytic_face_relations",
+          "version": "0.1"
+        }
+      },
+      {
+        "kind": "parallel_faces",
+        "definition_id": "def_1",
+        "subjects": [
+          "f2",
+          "f3"
+        ],
+        "metrics": {
+          "angle_error_rad": 0.0,
+          "signed_distance_mm": -40.0,
+          "normal_dot": -1.0
+        },
+        "tolerance": {
+          "angle_rad": 1e-06,
+          "distance_mm": 0.0001
+        },
+        "detector": {
+          "name": "analytic_face_relations",
+          "version": "0.1"
+        }
+      },
+      {
+        "kind": "perpendicular_faces",
+        "definition_id": "def_1",
+        "subjects": [
+          "f2",
+          "f4"
+        ],
+        "metrics": {
+          "angle_error_rad": 0.0
+        },
+        "tolerance": {
+          "angle_rad": 1e-06,
+          "distance_mm": 0.0001
+        },
+        "detector": {
+          "name": "analytic_face_relations",
+          "version": "0.1"
+        }
+      },
+      {
+        "kind": "perpendicular_faces",
+        "definition_id": "def_1",
+        "subjects": [
+          "f2",
+          "f5"
+        ],
+        "metrics": {
+          "angle_error_rad": 0.0
+        },
+        "tolerance": {
+          "angle_rad": 1e-06,
+          "distance_mm": 0.0001
+        },
+        "detector": {
+          "name": "analytic_face_relations",
+          "version": "0.1"
+        }
+      },
+      {
+        "kind": "perpendicular_faces",
+        "definition_id": "def_1",
+        "subjects": [
+          "f3",
+          "f4"
+        ],
+        "metrics": {
+          "angle_error_rad": 0.0
+        },
+        "tolerance": {
+          "angle_rad": 1e-06,
+          "distance_mm": 0.0001
+        },
+        "detector": {
+          "name": "analytic_face_relations",
+          "version": "0.1"
+        }
+      },
+      {
+        "kind": "perpendicular_faces",
+        "definition_id": "def_1",
+        "subjects": [
+          "f3",
+          "f5"
+        ],
+        "metrics": {
+          "angle_error_rad": 0.0
+        },
+        "tolerance": {
+          "angle_rad": 1e-06,
+          "distance_mm": 0.0001
+        },
+        "detector": {
+          "name": "analytic_face_relations",
+          "version": "0.1"
+        }
+      },
+      {
+        "kind": "parallel_faces",
+        "definition_id": "def_1",
+        "subjects": [
+          "f4",
+          "f5"
+        ],
+        "metrics": {
+          "angle_error_rad": 0.0,
+          "signed_distance_mm": -40.0,
+          "normal_dot": -1.0
+        },
+        "tolerance": {
+          "angle_rad": 1e-06,
+          "distance_mm": 0.0001
+        },
+        "detector": {
+          "name": "analytic_face_relations",
+          "version": "0.1"
+        }
+      }
+    ]
+  },
+  "assertions": [
+    {
+      "proposition_id": "block_ends_parallel",
+      "predicate": "faces_parallel",
+      "subjects": [
+        {
+          "definition_id": "def_0",
+          "face_id": "f0"
+        },
+        {
+          "definition_id": "def_0",
+          "face_id": "f1"
+        }
+      ],
+      "parameters": {
+        "tolerance_rad": 1e-06
+      },
+      "assumptions": [
+        "rigid_body",
+        "analytic_surface_exact_as_extracted"
+      ]
+    },
+    {
+      "proposition_id": "plate_thickness",
+      "predicate": "planar_distance_within",
+      "subjects": [
+        {
+          "definition_id": "def_1",
+          "face_id": "f0"
+        },
+        {
+          "definition_id": "def_1",
+          "face_id": "f1"
+        }
+      ],
+      "parameters": {
+        "target_distance_mm": 10.0,
+        "tolerance_mm": 0.05,
+        "angle_tolerance_rad": 1e-06
+      },
+      "assumptions": [
+        "rigid_body",
+        "analytic_surface_exact_as_extracted"
+      ]
+    },
+    {
+      "proposition_id": "plate_closed",
+      "predicate": "solid_closed",
+      "subjects": [
+        {
+          "definition_id": "def_1"
+        }
+      ],
+      "parameters": {},
+      "assumptions": [
+        "rigid_body",
+        "analytic_surface_exact_as_extracted"
+      ],
+      "required_evidence": "numerically_verified"
+    }
+  ]
 }

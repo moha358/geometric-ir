@@ -1,0 +1,217 @@
+{
+  "schema_version": "0.1-experimental",
+  "ir_sha256": "556d7355d0046d69f886fd89d754bdffe269da371c692fe63afae5b0323e46eb",
+  "results": [
+    {
+      "proposition_id": "closed",
+      "verdict": "holds",
+      "evidence_kind": "numerically_verified",
+      "checker": {
+        "name": "geometric_ir.numeric_checker",
+        "version": "0.1"
+      },
+      "metrics": {},
+      "trust_boundary": {
+        "extraction": "geometric-ir-occt 0.1.0.dev0, OCCT (OCP 7.9.3.1); float64; millimetres (source unit: mm)",
+        "idealisation": "faces as their underlying analytic surfaces (planes, axes) as extracted; trims and face extents not considered",
+        "arithmetic": "IEEE 754 double precision, no outward rounding"
+      }
+    },
+    {
+      "proposition_id": "base_faces_parallel",
+      "verdict": "holds",
+      "evidence_kind": "numerically_verified",
+      "checker": {
+        "name": "geometric_ir.numeric_checker",
+        "version": "0.1"
+      },
+      "metrics": {
+        "measured_angle_rad": 0.0
+      },
+      "trust_boundary": {
+        "extraction": "geometric-ir-occt 0.1.0.dev0, OCCT (OCP 7.9.3.1); float64; millimetres (source unit: mm)",
+        "idealisation": "faces as their underlying analytic surfaces (planes, axes) as extracted; trims and face extents not considered",
+        "arithmetic": "IEEE 754 double precision, no outward rounding"
+      }
+    },
+    {
+      "proposition_id": "end_faces_parallel",
+      "verdict": "violated",
+      "evidence_kind": "numerically_verified",
+      "checker": {
+        "name": "geometric_ir.numeric_checker",
+        "version": "0.1"
+      },
+      "metrics": {
+        "measured_angle_rad": 0.008726646259973209
+      },
+      "trust_boundary": {
+        "extraction": "geometric-ir-occt 0.1.0.dev0, OCCT (OCP 7.9.3.1); float64; millimetres (source unit: mm)",
+        "idealisation": "faces as their underlying analytic surfaces (planes, axes) as extracted; trims and face extents not considered",
+        "arithmetic": "IEEE 754 double precision, no outward rounding"
+      }
+    },
+    {
+      "proposition_id": "end_square_to_bottom",
+      "verdict": "holds",
+      "evidence_kind": "numerically_verified",
+      "checker": {
+        "name": "geometric_ir.numeric_checker",
+        "version": "0.1"
+      },
+      "metrics": {
+        "angle_error_rad": 0.0
+      },
+      "trust_boundary": {
+        "extraction": "geometric-ir-occt 0.1.0.dev0, OCCT (OCP 7.9.3.1); float64; millimetres (source unit: mm)",
+        "idealisation": "faces as their underlying analytic surfaces (planes, axes) as extracted; trims and face extents not considered",
+        "arithmetic": "IEEE 754 double precision, no outward rounding"
+      }
+    },
+    {
+      "proposition_id": "base_thickness",
+      "verdict": "holds",
+      "evidence_kind": "numerically_verified",
+      "checker": {
+        "name": "geometric_ir.numeric_checker",
+        "version": "0.1"
+      },
+      "metrics": {
+        "measured_angle_rad": 0.0,
+        "distance_mm": 10.0,
+        "deviation_mm": 0.0
+      },
+      "trust_boundary": {
+        "extraction": "geometric-ir-occt 0.1.0.dev0, OCCT (OCP 7.9.3.1); float64; millimetres (source unit: mm)",
+        "idealisation": "faces as their underlying analytic surfaces (planes, axes) as extracted; trims and face extents not considered",
+        "arithmetic": "IEEE 754 double precision, no outward rounding"
+      }
+    },
+    {
+      "proposition_id": "overall_height",
+      "verdict": "holds",
+      "evidence_kind": "numerically_verified",
+      "checker": {
+        "name": "geometric_ir.numeric_checker",
+        "version": "0.1"
+      },
+      "metrics": {
+        "measured_angle_rad": 0.0,
+        "distance_mm": 25.0,
+        "deviation_mm": 0.0
+      },
+      "trust_boundary": {
+        "extraction": "geometric-ir-occt 0.1.0.dev0, OCCT (OCP 7.9.3.1); float64; millimetres (source unit: mm)",
+        "idealisation": "faces as their underlying analytic surfaces (planes, axes) as extracted; trims and face extents not considered",
+        "arithmetic": "IEEE 754 double precision, no outward rounding"
+      }
+    },
+    {
+      "proposition_id": "overall_height_wrong_target",
+      "verdict": "violated",
+      "evidence_kind": "numerically_verified",
+      "checker": {
+        "name": "geometric_ir.numeric_checker",
+        "version": "0.1"
+      },
+      "metrics": {
+        "measured_angle_rad": 0.0,
+        "distance_mm": 25.0,
+        "deviation_mm": 0.10000000000000142
+      },
+      "trust_boundary": {
+        "extraction": "geometric-ir-occt 0.1.0.dev0, OCCT (OCP 7.9.3.1); float64; millimetres (source unit: mm)",
+        "idealisation": "faces as their underlying analytic surfaces (planes, axes) as extracted; trims and face extents not considered",
+        "arithmetic": "IEEE 754 double precision, no outward rounding"
+      }
+    },
+    {
+      "proposition_id": "bore_coaxial_with_boss_tight",
+      "verdict": "violated",
+      "evidence_kind": "numerically_verified",
+      "checker": {
+        "name": "geometric_ir.numeric_checker",
+        "version": "0.1"
+      },
+      "metrics": {
+        "measured_angle_rad": 0.0,
+        "axis_distance_mm": 0.05
+      },
+      "trust_boundary": {
+        "extraction": "geometric-ir-occt 0.1.0.dev0, OCCT (OCP 7.9.3.1); float64; millimetres (source unit: mm)",
+        "idealisation": "faces as their underlying analytic surfaces (planes, axes) as extracted; trims and face extents not considered",
+        "arithmetic": "IEEE 754 double precision, no outward rounding"
+      }
+    },
+    {
+      "proposition_id": "bore_coaxial_with_boss_loose",
+      "verdict": "holds",
+      "evidence_kind": "numerically_verified",
+      "checker": {
+        "name": "geometric_ir.numeric_checker",
+        "version": "0.1"
+      },
+      "metrics": {
+        "measured_angle_rad": 0.0,
+        "axis_distance_mm": 0.05
+      },
+      "trust_boundary": {
+        "extraction": "geometric-ir-occt 0.1.0.dev0, OCCT (OCP 7.9.3.1); float64; millimetres (source unit: mm)",
+        "idealisation": "faces as their underlying analytic surfaces (planes, axes) as extracted; trims and face extents not considered",
+        "arithmetic": "IEEE 754 double precision, no outward rounding"
+      }
+    },
+    {
+      "proposition_id": "mounting_hole_coaxial_with_bore",
+      "verdict": "violated",
+      "evidence_kind": "numerically_verified",
+      "checker": {
+        "name": "geometric_ir.numeric_checker",
+        "version": "0.1"
+      },
+      "metrics": {
+        "measured_angle_rad": 0.0,
+        "axis_distance_mm": 22.0
+      },
+      "trust_boundary": {
+        "extraction": "geometric-ir-occt 0.1.0.dev0, OCCT (OCP 7.9.3.1); float64; millimetres (source unit: mm)",
+        "idealisation": "faces as their underlying analytic surfaces (planes, axes) as extracted; trims and face extents not considered",
+        "arithmetic": "IEEE 754 double precision, no outward rounding"
+      }
+    },
+    {
+      "proposition_id": "base_faces_parallel_proven",
+      "verdict": "unknown",
+      "evidence_kind": "none",
+      "checker": {
+        "name": "geometric_ir.numeric_checker",
+        "version": "0.1"
+      },
+      "metrics": {
+        "measured_angle_rad": 0.0
+      },
+      "trust_boundary": {
+        "extraction": "geometric-ir-occt 0.1.0.dev0, OCCT (OCP 7.9.3.1); float64; millimetres (source unit: mm)",
+        "idealisation": "faces as their underlying analytic surfaces (planes, axes) as extracted; trims and face extents not considered",
+        "arithmetic": "IEEE 754 double precision, no outward rounding"
+      },
+      "reason": "requires 'proven' evidence; this checker provides 'numerically_verified'"
+    },
+    {
+      "proposition_id": "min_wall",
+      "verdict": "unknown",
+      "evidence_kind": "none",
+      "checker": {
+        "name": "geometric_ir.numeric_checker",
+        "version": "0.1"
+      },
+      "metrics": {},
+      "trust_boundary": {
+        "extraction": "geometric-ir-occt 0.1.0.dev0, OCCT (OCP 7.9.3.1); float64; millimetres (source unit: mm)",
+        "idealisation": "faces as their underlying analytic surfaces (planes, axes) as extracted; trims and face extents not considered",
+        "arithmetic": "IEEE 754 double precision, no outward rounding"
+      },
+      "reason": "predicate 'min_wall_thickness_at_least' is not supported by geometric_ir.numeric_checker 0.1"
+    }
+  ]
+}

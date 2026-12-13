@@ -43,6 +43,20 @@ Verdicts must never be collapsed to a bare boolean. Every verification result pa
   - `metrics`: observed numerical residuals or interval bounds (e.g. `{ "measured_angle_rad": 1.2e-8 }`).
   - `trust_boundary`: explicit disclosure of the gap between the CAD file and the checker's model (e.g. `{ "extraction": "occt_float64_mm", "idealisation": "exact_plane_from_step_face" }`).
   - `artifact_ref` (optional): relative path or digest pointing to a counterexample witness, interval log, or proof certificate.
+  - `reason` (optional): why the verdict is `unknown`, or what made the claim fail.
+
+Rules enforced by `geometric_ir.validate_report` ([ADR 0006](../adr/0006-relations-propositions-and-numerical-checker.md)): `unknown` requires `evidence_kind: "none"`; `none` is allowed only with `unknown` or `conflict`; `proven` requires `artifact_ref`. `geometric_ir.verification.aggregate` gives the verdict per proposition over several records: `conflict` when `holds` and `violated` disagree, records kept as they are.
 
 ## 5. Scope in v0.1
-In `geometric-ir` v0.1, this contract is exercised by a pure-Python `numerically_verified` checker over `observed` B-Rep analytic face parameters (e.g. checking parallel, perpendicular, distance, and coaxial propositions on synthetic parts, including deliberate counterexamples). Pluggable interval, SMT, and formal-proof backends belong to later milestones.
+In `geometric-ir` v0.1, this contract is exercised by a pure-Python `numerically_verified` checker (`geometric_ir.verification.check_document`, `geometric-ir check`) over `observed` B-Rep analytic face parameters only, never `inferred` relations.
+
+| predicate | subjects | parameters |
+|---|---|---|
+| `faces_parallel`, `faces_perpendicular` | 2 planes (normals) or 2 axial faces (axes) | `tolerance_rad` |
+| `axes_coaxial` | 2 axial faces (cylinder, cone, torus) | `angle_tolerance_rad`, `distance_tolerance_mm` |
+| `planar_distance_within` | 2 planes | `target_distance_mm`, `tolerance_mm`, `angle_tolerance_rad` (non-parallel planes violate the claim) |
+| `solid_closed` | 1 definition | — |
+
+Anything else (other predicates, wrong subjects, missing parameters, a plane compared with an axis) gives `unknown` with a `reason`. A proposition whose `required_evidence` is stronger than `numerically_verified` (`bounded`, `proven`) also gives `unknown`, with the measurements still reported. The trust boundary states the extractor and kernel, float64 millimetres, that faces are idealised as their underlying analytic surfaces (no trims), and that no outward rounding is used.
+
+Demonstrated on a synthetic bracket with deliberate defects (`testdata/analysis/`): 6 propositions hold, 4 are violated (a 0.5° draft against a 0.1° parallelism tolerance, a boss 0.05 mm off the bore axis against 0.01 mm, a wrong target height, two holes on different axes), 2 are `unknown` (a `proven` requirement, an unsupported predicate). The report is validated but not yet published as a JSON Schema. Pluggable interval, SMT, and formal-proof backends belong to later milestones.

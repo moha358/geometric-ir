@@ -111,9 +111,14 @@ Computed over `observed` data by named, versioned detectors with explicit tolera
   - `metrics`: e.g. `{ "angle_error_rad": 0.0, "signed_distance_mm": 12.0 }`
   - `tolerance`: `{ "angle_rad": 1e-6, "distance_mm": 1e-4 }`
   - `detector`: `{ "name": "analytic_face_relations", "version": "0.1" }`
+
+  Implemented in `geometric_ir.analysis` (`geometric-ir analyse`). Planes are compared by normals: `coplanar_faces` when parallel and on the same plane, else `parallel_faces` (opposite normals included, `normal_dot` tells them apart), else `perpendicular_faces`. Axial faces (cylinder, cone, torus) are `coaxial_faces` when their axes are parallel and each axis point lies on the other axis. Metrics: `angle_error_rad` always; `signed_distance_mm` (along the first face's normal) and `normal_dot` for parallel / coplanar; `axis_distance_mm` for coaxial. Default tolerance `{ "angle_rad": 1e-6, "distance_mm": 1e-4 }`. Faces are treated as their underlying surfaces; trims are not considered ([ADR 0006](../adr/0006-relations-propositions-and-numerical-checker.md)).
 - `features`: candidate engineering features (e.g. `cylindrical_bore_candidate` formed by one or more coaxial inward cylindrical faces), always marked as candidates rather than authored CAD features.
 
-Not yet enforced: in the current implementation `inferred.relations`, `inferred.features`, and `assertions` are validated only as lists of objects. Their item structure will be enforced once the relation analyser that produces them exists (v0.1 completion criterion 4).
+Not yet defined: `inferred.features` items are validated only as objects; no detector produces them in v0.1.
+
+## 6a. Assertions (`assertions`)
+Propositions as defined in the [verification contract](verification-contract.md) §2: `proposition_id`, `predicate`, `subjects` (`{ "definition_id": ..., "face_id": ... }`, face optional), `parameters`, `assumptions`, optional `required_evidence`. Verification reports are separate documents, never stored in the IR.
 
 ## 7. Cross-Revision Occurrence Matching on IR
 Matching an old IR document (`rev_a.ir.json`, or a saved part-map projection) against a new IR document (`rev_b.ir.json`) runs in pure Python per matched parent assembly, in strict evidence order:
@@ -140,6 +145,7 @@ Implemented in `geometric_ir.matching` (`geometric-ir match OLD NEW`). The two r
 - `normal` and `axis_dir` have unit length within `1e-9`.
 - `bbox_min_mm` does not exceed `bbox_max_mm` in any axis.
 - `topology_counts.faces` / `.edges` equal the number of `brep.faces` / `brep.edges` records.
+- `inferred.relations` name an existing definition and two different faces of it; `assertions` have unique `proposition_id`s and subjects that name existing definitions and faces.
 - `discretisation.definitions` keys are existing definitions; `face_patches` cover each face of the definition exactly once; `faces_total`, `faces_missing`, and `triangles_total` equal the corresponding counts and sum over `face_patches`.
 
 Reading rejects duplicate JSON object keys and `NaN` / `Infinity`. Writing validates first.

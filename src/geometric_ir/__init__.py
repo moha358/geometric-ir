@@ -22,10 +22,14 @@ from .model import (
     Occurrence,
     PartDefinition,
     PersistentId,
+    Proposition,
     Provenance,
+    Relation,
+    Subject,
+    Tool,
     TopologyCounts,
 )
-from .validate import SCHEMA_VERSION, ValidationError, ValidationIssue, check, validate
+from .validate import SCHEMA_VERSION, ValidationError, ValidationIssue, check, validate, validate_report
 
 __version__ = "0.1.0.dev0"
 
@@ -40,7 +44,7 @@ def json_schema_path():
 __all__ = [
     "IDENTITY", "SCHEMA_VERSION", "BRep", "Discretisation", "DiscretisationSettings", "DiscretisedDefinition",
     "Document", "EdgeRecord", "Extractor", "FacePatch", "FaceRecord", "IRFormatError", "Inferred",
-    "MassProperties", "Observed", "Occurrence", "PartDefinition", "PersistentId", "Provenance",
-    "TopologyCounts", "ValidationError", "ValidationIssue", "__version__", "check", "dump", "dumps",
-    "json_schema_path", "load", "loads", "validate",
+    "MassProperties", "Observed", "Occurrence", "PartDefinition", "PersistentId", "Proposition", "Provenance",
+    "Relation", "Subject", "Tool", "TopologyCounts", "ValidationError", "ValidationIssue", "__version__", "check",
+    "dump", "dumps", "json_schema_path", "load", "loads", "validate", "validate_report",
 ]

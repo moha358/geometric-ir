@@ -36,6 +36,11 @@ SURFACE_PARAMETERS: dict[str, tuple[str, ...]] = {
 ORIENTATIONS = ("forward", "reversed", "internal", "external")
 CURVE_TYPES = ("line", "circle", "ellipse", "bspline", "other")
 OCCURRENCE_KINDS = ("assembly", "part")
+RELATION_KINDS = ("parallel_faces", "perpendicular_faces", "coaxial_faces", "coplanar_faces")
+#: Evidence tiers of the verification contract (docs/design/verification-contract.md §3), strongest first.
+EVIDENCE_KINDS = ("proven", "bounded", "numerically_verified", "simulated", "estimated")
+VERDICTS = ("holds", "violated", "unknown", "conflict")
+REPORT_SCHEMA_VERSION = "0.1-experimental"
 
 _SHA256 = re.compile(r"[0-9a-f]{64}")
 _FINGERPRINT = re.compile(r"[0-9a-f]{16}")
@@ -60,6 +65,25 @@ class ValidationError(ValueError):
         shown = "\n".join(f"  {i}" for i in self.issues[:20])
         more = f"\n  ... and {len(self.issues) - 20} more" if len(self.issues) > 20 else ""
         super().__init__(f"{len(self.issues)} schema issue(s):\n{shown}{more}")
+
+
+def _face_ids(observed: Any) -> dict[str, set[str]]:
+    """definition id -> its face ids, read defensively from a possibly invalid `observed`."""
+    defs = observed.get("definitions") if isinstance(observed, dict) else None
+    out: dict[str, set[str]] = {}
+    for key, d in (defs.items() if isinstance(defs, dict) else ()):
+        brep = d.get("brep") if isinstance(d, dict) else None
+        faces = brep.get("faces") if isinstance(brep, dict) else None
+        out[key] = {f["face_id"] for f in faces if isinstance(f, dict) and isinstance(f.get("face_id"), str)} \
+            if isinstance(faces, list) else set()
+    return out
+
+
+def validate_report(data: Any) -> list[ValidationIssue]:
+    """Return every issue found in a parsed verification report (schema_version "0.1-experimental")."""
+    v = _Validator()
+    v.report(data)
+    return v.issues
 
 
 def validate(data: Any) -> list[ValidationIssue]:
@@ -211,13 +235,19 @@ class _Validator:
             "provenance": self.provenance,
             "observed": self.observed,
             "discretisation": lambda v, p: None,  # checked after `observed`, which it refers to
-            "inferred": self.inferred,
-            "assertions": lambda v, p: self.array(v, p, self.opaque_object),
+            "inferred": lambda v, p: None,  # these three refer to `observed`: checked after it
+            "assertions": lambda v, p: None,
         }
         if not self.obj(d, "", fields, optional=("discretisation", "inferred", "assertions")):
             return
+        faces = _face_ids(d.get("observed"))
         if "discretisation" in d:
             self.discretisation(d["discretisation"], "/discretisation", d.get("observed"))
+        if "inferred" in d:
+            self.inferred(d["inferred"], "/inferred", faces)
+        if "assertions" in d:
+            ids: set[str] = set()
+            self.array(d["assertions"], "/assertions", lambda x, q: self.proposition(x, q, faces, ids))
 
     def schema_version(self, v: Any, p: str) -> None:
         if v != SCHEMA_VERSION:
@@ -501,15 +531,139 @@ class _Validator:
             self.err(_pointer(p, "face_patches"),
                      f"covers {len(patch_ids)} of the definition's {len(known_faces)} faces")
 
-    # -- inferred and assertions ------------------------------------------------------------
-    # Item structure is defined once a producer and a consumer exist (v0.1 step 4); until then
-    # only the container shape is checked.
+    # -- inferred ---------------------------------------------------------------------------
+    # `features` items are not defined yet (no producer in v0.1): only the container is checked.
 
-    def inferred(self, v: Any, p: str) -> None:
+    def inferred(self, v: Any, p: str, faces: dict[str, set[str]]) -> None:
         self.obj(v, p, {
-            "relations": lambda x, q: self.array(x, q, self.opaque_object),
+            "relations": lambda x, q: self.array(x, q, lambda y, r: self.relation(y, r, faces)),
             "features": lambda x, q: self.array(x, q, self.opaque_object),
         }, optional=("relations", "features"))
+
+    def relation(self, v: Any, p: str, faces: dict[str, set[str]]) -> None:
+        def numbers(x: Any, q: str, **bounds: float) -> None:
+            if isinstance(x, dict):
+                for k, y in x.items():
+                    self.number(y, _pointer(q, k), **bounds)
+            else:
+                self.err(q, f"expected object, got {_type_name(x)}")
+
+        def def_id(x: Any, q: str) -> None:
+            if self.string(x, q, min_length=1) and x not in faces:
+                self.err(q, f"unknown definition {x!r}")
+
+        if not self.obj(v, p, {
+            "kind": lambda x, q: self.string(x, q, enum=RELATION_KINDS),
+            "definition_id": def_id,
+            "subjects": lambda x, q: None,  # needs definition_id
+            "metrics": numbers,
+            "tolerance": lambda x, q: numbers(x, q, minimum=0),
+            "detector": self.named_tool,
+        }):
+            return
+        if "subjects" in v:
+            q = _pointer(p, "subjects")
+            known = faces.get(v.get("definition_id"))  # type: ignore[arg-type]
+            subjects = v["subjects"]
+            if self.array(subjects, q, lambda x, r: self.string(x, r, min_length=1)):
+                if len(subjects) != 2:
+                    self.err(q, f"expected 2 face ids, got {len(subjects)}")
+                elif subjects[0] == subjects[1]:
+                    self.err(q, "the two faces must differ")
+                for i, f in enumerate(subjects):
+                    if known is not None and isinstance(f, str) and f not in known:
+                        self.err(_pointer(q, i), f"unknown face {f!r}")
+
+    def string_map(self, v: Any, p: str) -> None:
+        if not isinstance(v, dict):
+            self.err(p, f"expected object, got {_type_name(v)}")
+            return
+        for k, x in v.items():
+            self.string(x, _pointer(p, k), min_length=1)
+
+    def named_tool(self, v: Any, p: str) -> None:
+        self.obj(v, p, {
+            "name": lambda x, q: self.string(x, q, min_length=1),
+            "version": lambda x, q: self.string(x, q, min_length=1),
+        })
+
+    # -- assertions (propositions, verification-contract.md §2) ----------------------------------
+
+    def proposition(self, v: Any, p: str, faces: dict[str, set[str]], ids: set[str]) -> None:
+        def proposition_id(x: Any, q: str) -> None:
+            if self.string(x, q, min_length=1):
+                if x in ids:
+                    self.err(q, f"duplicate proposition_id {x!r}")
+                ids.add(x)
+
+        def subject(x: Any, q: str) -> None:
+            if not self.obj(x, q, {
+                "definition_id": lambda y, r: self.string(y, r, min_length=1),
+                "face_id": lambda y, r: self.string(y, r, min_length=1),
+            }, optional=("face_id",)):
+                return
+            d, f = x.get("definition_id"), x.get("face_id")
+            if isinstance(d, str) and d not in faces:
+                self.err(_pointer(q, "definition_id"), f"unknown definition {d!r}")
+            elif isinstance(d, str) and isinstance(f, str) and f not in faces[d]:
+                self.err(_pointer(q, "face_id"), f"unknown face {f!r}")
+
+        def subjects(x: Any, q: str) -> None:
+            if self.array(x, q, subject) and not x:
+                self.err(q, "must name at least one subject")
+
+        self.obj(v, p, {
+            "proposition_id": proposition_id,
+            "predicate": lambda x, q: self.string(x, q, min_length=1),
+            "subjects": subjects,
+            "parameters": self.opaque_object,
+            "assumptions": lambda x, q: self.array(x, q, lambda y, r: self.string(y, r, min_length=1)),
+            "required_evidence": lambda x, q: self.string(x, q, enum=EVIDENCE_KINDS),
+        }, optional=("required_evidence",))
+
+    # -- verification report (verification-contract.md §4) ---------------------------------------
+
+    def report(self, d: Any) -> None:
+        def version(x: Any, q: str) -> None:
+            if x != REPORT_SCHEMA_VERSION:
+                self.err(q, f"unsupported report schema_version {x!r} (expected {REPORT_SCHEMA_VERSION!r})")
+
+        self.obj(d, "", {
+            "schema_version": version,
+            "ir_sha256": lambda x, q: self.string(x, q, pattern=_SHA256),
+            "results": lambda x, q: self.array(x, q, self.result),
+        })
+
+    def result(self, v: Any, p: str) -> None:
+        def metrics(x: Any, q: str) -> None:
+            if isinstance(x, dict):
+                for k, y in x.items():
+                    if isinstance(y, list):
+                        self.array(y, _pointer(q, k), lambda z, r: self.number(z, r))
+                    else:
+                        self.number(y, _pointer(q, k))
+            else:
+                self.err(q, f"expected object, got {_type_name(x)}")
+
+        if not self.obj(v, p, {
+            "proposition_id": lambda x, q: self.string(x, q, min_length=1),
+            "verdict": lambda x, q: self.string(x, q, enum=VERDICTS),
+            "evidence_kind": lambda x, q: self.string(x, q, enum=EVIDENCE_KINDS + ("none",)),
+            "checker": self.named_tool,
+            "metrics": metrics,
+            "trust_boundary": self.string_map,
+            "artifact_ref": lambda x, q: self.string(x, q, min_length=1),
+            "reason": lambda x, q: self.string(x, q, min_length=1),
+        }, optional=("artifact_ref", "reason")):
+            return
+        verdict, evidence = v.get("verdict"), v.get("evidence_kind")
+        if verdict == "unknown" and evidence not in (None, "none"):
+            self.err(_pointer(p, "evidence_kind"), "must be 'none' when the verdict is 'unknown'")
+        if evidence == "none" and verdict in ("holds", "violated"):
+            self.err(_pointer(p, "evidence_kind"), f"a '{verdict}' verdict needs evidence")
+        if evidence == "proven" and "artifact_ref" not in v:
+            # verification-contract.md §3: 'proven' needs an independently checkable proof object.
+            self.err(_pointer(p, "artifact_ref"), "'proven' requires a reference to a checkable proof certificate")
 
     def opaque_object(self, v: Any, p: str) -> None:
         if not isinstance(v, dict):

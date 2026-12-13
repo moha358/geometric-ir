@@ -9,3 +9,4 @@ New records: copy `0000-template.md` and number sequentially.
 | [0003](0003-epistemic-separation-and-mesh-boundary.md) | Epistemic separation (`observed` / `inferred` / `asserted`) and keeping bulk mesh buffers out of JSON | Accepted |
 | [0004](0004-staged-integration-with-cad-to-usd-bridge.md) | Staged integration with `cad-to-usd-bridge` | Accepted |
 | [0005](0005-schema-validation.md) | Schema validation with the standard library, plus a published JSON Schema | Accepted |
+| [0006](0006-relations-propositions-and-numerical-checker.md) | Structure of inferred relations and propositions, and verdict rules of the numerical checker | Accepted |

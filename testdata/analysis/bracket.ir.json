@@ -1,0 +1,1235 @@
+{
+  "schema_version": "0.1",
+  "provenance": {
+    "source_file": "bracket.step",
+    "source_sha256": "750daa5ee6181ba702cc8f233fc4cc1708bec128d6a119b53a136961c881cc56",
+    "source_format": "STEP",
+    "source_length_unit": "mm",
+    "extractor": {
+      "name": "geometric-ir-occt",
+      "version": "0.1.0.dev0",
+      "kernel": "OCCT (OCP 7.9.3.1)"
+    },
+    "warnings": []
+  },
+  "observed": {
+    "root": {
+      "occ_id": "occ_0",
+      "name": "bracket",
+      "kind": "assembly",
+      "definition_id": null,
+      "transform": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1
+      ],
+      "color": null,
+      "source_label": "",
+      "persistent_id": null,
+      "children": [
+        {
+          "occ_id": "occ_1",
+          "name": "Open CASCADE STEP translator 7.9 1",
+          "kind": "part",
+          "definition_id": "def_0",
+          "transform": [
+            1,
+            0,
+            0,
+            0,
+            0,
+            1,
+            0,
+            0,
+            0,
+            0,
+            1,
+            0,
+            0,
+            0,
+            0,
+            1
+          ],
+          "color": null,
+          "source_label": "0:1:1:1",
+          "persistent_id": null,
+          "children": []
+        }
+      ]
+    },
+    "definitions": {
+      "def_0": {
+        "def_id": "def_0",
+        "name": "Open CASCADE STEP translator 7.9 1",
+        "source_label": "0:1:1:1",
+        "color": null,
+        "mass_properties": {
+          "volume_mm3": 26165.953158663473,
+          "area_mm2": 8630.341907155478,
+          "center_of_mass_mm": [
+            -0.010986983550810039,
+            3.5582405643027655e-16,
+            6.687290230326949
+          ],
+          "bbox_min_mm": [
+            -30.0,
+            -20.0,
+            0.0
+          ],
+          "bbox_max_mm": [
+            30.0,
+            20.0,
+            25.0
+          ]
+        },
+        "topology_counts": {
+          "solids": 1,
+          "shells": 1,
+          "faces": 11,
+          "edges": 24,
+          "vertices": 16
+        },
+        "fingerprint": "e5d2e842aefc07a0",
+        "brep": {
+          "is_closed_solid": true,
+          "faces": [
+            {
+              "face_id": "f0",
+              "surface_type": "plane",
+              "orientation": "reversed",
+              "area_mm2": 2264.9115158956392,
+              "parameters": {
+                "origin_mm": [
+                  -30.0,
+                  0.0,
+                  0.0
+                ],
+                "normal": [
+                  0.0,
+                  -0.0,
+                  -1.0
+                ]
+              }
+            },
+            {
+              "face_id": "f1",
+              "surface_type": "plane",
+              "orientation": "reversed",
+              "area_mm2": 399.99999999999994,
+              "parameters": {
+                "origin_mm": [
+                  -30.0,
+                  0.0,
+                  10.0
+                ],
+                "normal": [
+                  -1.0,
+                  -0.0,
+                  -0.0
+                ]
+              }
+            },
+            {
+              "face_id": "f2",
+              "surface_type": "plane",
+              "orientation": "forward",
+              "area_mm2": 599.563656610462,
+              "parameters": {
+                "origin_mm": [
+                  -0.02172197351255,
+                  -20.0,
+                  4.996881325967
+                ],
+                "normal": [
+                  -0.0,
+                  -1.0,
+                  -0.0
+                ]
+              }
+            },
+            {
+              "face_id": "f3",
+              "surface_type": "plane",
+              "orientation": "reversed",
+              "area_mm2": 599.563656610462,
+              "parameters": {
+                "origin_mm": [
+                  -0.02172197351255,
+                  20.0,
+                  4.996881325967
+                ],
+                "normal": [
+                  0.0,
+                  1.0,
+                  0.0
+                ]
+              }
+            },
+            {
+              "face_id": "f4",
+              "surface_type": "plane",
+              "orientation": "reversed",
+              "area_mm2": 400.01523135429494,
+              "parameters": {
+                "origin_mm": [
+                  30.0,
+                  0.0,
+                  0.0
+                ],
+                "normal": [
+                  0.9999619230641713,
+                  0.0,
+                  0.008726535498375496
+                ]
+              }
+            },
+            {
+              "face_id": "f5",
+              "surface_type": "cylinder",
+              "orientation": "reversed",
+              "area_mm2": 188.4955592154,
+              "parameters": {
+                "axis_origin_mm": [
+                  -22.0,
+                  0.0,
+                  10.0
+                ],
+                "axis_dir": [
+                  0.0,
+                  0.0,
+                  -1.0
+                ],
+                "radius_mm": 3.0,
+                "sense": "inward"
+              }
+            },
+            {
+              "face_id": "f6",
+              "surface_type": "cylinder",
+              "orientation": "reversed",
+              "area_mm2": 785.3981633975001,
+              "parameters": {
+                "axis_origin_mm": [
+                  0.0,
+                  0.0,
+                  25.0
+                ],
+                "axis_dir": [
+                  0.0,
+                  0.0,
+                  -1.0
+                ],
+                "radius_mm": 5.0,
+                "sense": "inward"
+              }
+            },
+            {
+              "face_id": "f7",
+              "surface_type": "cylinder",
+              "orientation": "reversed",
+              "area_mm2": 188.4955592154,
+              "parameters": {
+                "axis_origin_mm": [
+                  22.0,
+                  0.0,
+                  10.0
+                ],
+                "axis_dir": [
+                  0.0,
+                  0.0,
+                  -1.0
+                ],
+                "radius_mm": 3.0,
+                "sense": "inward"
+              }
+            },
+            {
+              "face_id": "f8",
+              "surface_type": "plane",
+              "orientation": "reversed",
+              "area_mm2": 2025.8013197600842,
+              "parameters": {
+                "origin_mm": [
+                  29.912731322092,
+                  0.0,
+                  10.0
+                ],
+                "normal": [
+                  0.0,
+                  0.0,
+                  1.0
+                ]
+              }
+            },
+            {
+              "face_id": "f9",
+              "surface_type": "plane",
+              "orientation": "forward",
+              "area_mm2": 235.61944901923448,
+              "parameters": {
+                "origin_mm": [
+                  0.05,
+                  6.857365063158e-16,
+                  25.0
+                ],
+                "normal": [
+                  0.0,
+                  0.0,
+                  1.0
+                ]
+              }
+            },
+            {
+              "face_id": "f10",
+              "surface_type": "cylinder",
+              "orientation": "forward",
+              "area_mm2": 942.4777960770001,
+              "parameters": {
+                "axis_origin_mm": [
+                  0.05,
+                  0.0,
+                  10.0
+                ],
+                "axis_dir": [
+                  -0.0,
+                  -0.0,
+                  -1.0
+                ],
+                "radius_mm": 10.0,
+                "sense": "outward"
+              }
+            }
+          ],
+          "edges": [
+            {
+              "edge_id": "e0",
+              "curve_type": "line",
+              "length_mm": 40.0,
+              "adjacent_faces": [
+                "f0",
+                "f1"
+              ],
+              "is_seam": false
+            },
+            {
+              "edge_id": "e1",
+              "curve_type": "line",
+              "length_mm": 60.0,
+              "adjacent_faces": [
+                "f0",
+                "f2"
+              ],
+              "is_seam": false
+            },
+            {
+              "edge_id": "e2",
+              "curve_type": "line",
+              "length_mm": 40.0,
+              "adjacent_faces": [
+                "f0",
+                "f4"
+              ],
+              "is_seam": false
+            },
+            {
+              "edge_id": "e3",
+              "curve_type": "line",
+              "length_mm": 60.0,
+              "adjacent_faces": [
+                "f0",
+                "f3"
+              ],
+              "is_seam": false
+            },
+            {
+              "edge_id": "e4",
+              "curve_type": "circle",
+              "length_mm": 18.849555921538762,
+              "adjacent_faces": [
+                "f0",
+                "f5"
+              ],
+              "is_seam": false
+            },
+            {
+              "edge_id": "e5",
+              "curve_type": "circle",
+              "length_mm": 31.41592653589793,
+              "adjacent_faces": [
+                "f0",
+                "f6"
+              ],
+              "is_seam": false
+            },
+            {
+              "edge_id": "e6",
+              "curve_type": "circle",
+              "length_mm": 18.849555921538762,
+              "adjacent_faces": [
+                "f0",
+                "f7"
+              ],
+              "is_seam": false
+            },
+            {
+              "edge_id": "e7",
+              "curve_type": "line",
+              "length_mm": 40.0,
+              "adjacent_faces": [
+                "f1",
+                "f8"
+              ],
+              "is_seam": false
+            },
+            {
+              "edge_id": "e8",
+              "curve_type": "line",
+              "length_mm": 10.0,
+              "adjacent_faces": [
+                "f1",
+                "f2"
+              ],
+              "is_seam": false
+            },
+            {
+              "edge_id": "e9",
+              "curve_type": "line",
+              "length_mm": 10.0,
+              "adjacent_faces": [
+                "f1",
+                "f3"
+              ],
+              "is_seam": false
+            },
+            {
+              "edge_id": "e10",
+              "curve_type": "line",
+              "length_mm": 10.000380783857374,
+              "adjacent_faces": [
+                "f2",
+                "f4"
+              ],
+              "is_seam": false
+            },
+            {
+              "edge_id": "e11",
+              "curve_type": "line",
+              "length_mm": 59.912731322092,
+              "adjacent_faces": [
+                "f2",
+                "f8"
+              ],
+              "is_seam": false
+            },
+            {
+              "edge_id": "e12",
+              "curve_type": "line",
+              "length_mm": 10.000380783857374,
+              "adjacent_faces": [
+                "f3",
+                "f4"
+              ],
+              "is_seam": false
+            },
+            {
+              "edge_id": "e13",
+              "curve_type": "line",
+              "length_mm": 59.912731322092,
+              "adjacent_faces": [
+                "f3",
+                "f8"
+              ],
+              "is_seam": false
+            },
+            {
+              "edge_id": "e14",
+              "curve_type": "line",
+              "length_mm": 40.0,
+              "adjacent_faces": [
+                "f4",
+                "f8"
+              ],
+              "is_seam": false
+            },
+            {
+              "edge_id": "e15",
+              "curve_type": "line",
+              "length_mm": 10.0,
+              "adjacent_faces": [
+                "f5"
+              ],
+              "is_seam": true
+            },
+            {
+              "edge_id": "e16",
+              "curve_type": "circle",
+              "length_mm": 18.849555921538762,
+              "adjacent_faces": [
+                "f5",
+                "f8"
+              ],
+              "is_seam": false
+            },
+            {
+              "edge_id": "e17",
+              "curve_type": "line",
+              "length_mm": 25.0,
+              "adjacent_faces": [
+                "f6"
+              ],
+              "is_seam": true
+            },
+            {
+              "edge_id": "e18",
+              "curve_type": "circle",
+              "length_mm": 31.41592653589793,
+              "adjacent_faces": [
+                "f6",
+                "f9"
+              ],
+              "is_seam": false
+            },
+            {
+              "edge_id": "e19",
+              "curve_type": "line",
+              "length_mm": 10.0,
+              "adjacent_faces": [
+                "f7"
+              ],
+              "is_seam": true
+            },
+            {
+              "edge_id": "e20",
+              "curve_type": "circle",
+              "length_mm": 18.849555921538762,
+              "adjacent_faces": [
+                "f7",
+                "f8"
+              ],
+              "is_seam": false
+            },
+            {
+              "edge_id": "e21",
+              "curve_type": "circle",
+              "length_mm": 62.83185307179586,
+              "adjacent_faces": [
+                "f8",
+                "f10"
+              ],
+              "is_seam": false
+            },
+            {
+              "edge_id": "e22",
+              "curve_type": "circle",
+              "length_mm": 62.83185307179586,
+              "adjacent_faces": [
+                "f9",
+                "f10"
+              ],
+              "is_seam": false
+            },
+            {
+              "edge_id": "e23",
+              "curve_type": "line",
+              "length_mm": 15.0,
+              "adjacent_faces": [
+                "f10"
+              ],
+              "is_seam": true
+            }
+          ]
+        }
+      }
+    }
+  },
+  "discretisation": {
+    "settings": {
+      "linear_deflection_mm": 0.1,
+      "angular_deflection_rad": 0.5
+    },
+    "definitions": {
+      "def_0": {
+        "triangles_total": 464,
+        "faces_total": 11,
+        "faces_missing": 0,
+        "max_deflection_mm": 0.04815273327803235,
+        "area_brep_mm2": 8630.341907155478,
+        "area_mesh_mm2": 8628.624296005397,
+        "area_rel_error": 0.00019902005836606863,
+        "face_patches": [
+          {
+            "face_id": "f0",
+            "triangles": 86,
+            "deflection_mm": 7.105427357601002e-15,
+            "missing": false
+          },
+          {
+            "face_id": "f1",
+            "triangles": 2,
+            "deflection_mm": 8.881784197001252e-16,
+            "missing": false
+          },
+          {
+            "face_id": "f2",
+            "triangles": 2,
+            "deflection_mm": 1.831026719408895e-15,
+            "missing": false
+          },
+          {
+            "face_id": "f3",
+            "triangles": 2,
+            "deflection_mm": 1.831026719408895e-15,
+            "missing": false
+          },
+          {
+            "face_id": "f4",
+            "triangles": 2,
+            "deflection_mm": 2.664668482532828e-13,
+            "missing": false
+          },
+          {
+            "face_id": "f5",
+            "triangles": 52,
+            "deflection_mm": 0.021873377705839848,
+            "missing": false
+          },
+          {
+            "face_id": "f6",
+            "triangles": 52,
+            "deflection_mm": 0.03645562950973069,
+            "missing": false
+          },
+          {
+            "face_id": "f7",
+            "triangles": 52,
+            "deflection_mm": 0.021873377705839848,
+            "missing": false
+          },
+          {
+            "face_id": "f8",
+            "triangles": 92,
+            "deflection_mm": 1.0658141036401503e-14,
+            "missing": false
+          },
+          {
+            "face_id": "f9",
+            "triangles": 58,
+            "deflection_mm": 2.0439344014668045e-15,
+            "missing": false
+          },
+          {
+            "face_id": "f10",
+            "triangles": 64,
+            "deflection_mm": 0.04815273327803235,
+            "missing": false
+          }
+        ]
+      }
+    }
+  },
+  "inferred": {
+    "relations": [
+      {
+        "kind": "perpendicular_faces",
+        "definition_id": "def_0",
+        "subjects": [
+          "f0",
+          "f1"
+        ],
+        "metrics": {
+          "angle_error_rad": 0.0
+        },
+        "tolerance": {
+          "angle_rad": 1e-06,
+          "distance_mm": 0.0001
+        },
+        "detector": {
+          "name": "analytic_face_relations",
+          "version": "0.1"
+        }
+      },
+      {
+        "kind": "perpendicular_faces",
+        "definition_id": "def_0",
+        "subjects": [
+          "f0",
+          "f2"
+        ],
+        "metrics": {
+          "angle_error_rad": 0.0
+        },
+        "tolerance": {
+          "angle_rad": 1e-06,
+          "distance_mm": 0.0001
+        },
+        "detector": {
+          "name": "analytic_face_relations",
+          "version": "0.1"
+        }
+      },
+      {
+        "kind": "perpendicular_faces",
+        "definition_id": "def_0",
+        "subjects": [
+          "f0",
+          "f3"
+        ],
+        "metrics": {
+          "angle_error_rad": 0.0
+        },
+        "tolerance": {
+          "angle_rad": 1e-06,
+          "distance_mm": 0.0001
+        },
+        "detector": {
+          "name": "analytic_face_relations",
+          "version": "0.1"
+        }
+      },
+      {
+        "kind": "parallel_faces",
+        "definition_id": "def_0",
+        "subjects": [
+          "f0",
+          "f8"
+        ],
+        "metrics": {
+          "angle_error_rad": 0.0,
+          "signed_distance_mm": -10.0,
+          "normal_dot": -1.0
+        },
+        "tolerance": {
+          "angle_rad": 1e-06,
+          "distance_mm": 0.0001
+        },
+        "detector": {
+          "name": "analytic_face_relations",
+          "version": "0.1"
+        }
+      },
+      {
+        "kind": "parallel_faces",
+        "definition_id": "def_0",
+        "subjects": [
+          "f0",
+          "f9"
+        ],
+        "metrics": {
+          "angle_error_rad": 0.0,
+          "signed_distance_mm": -25.0,
+          "normal_dot": -1.0
+        },
+        "tolerance": {
+          "angle_rad": 1e-06,
+          "distance_mm": 0.0001
+        },
+        "detector": {
+          "name": "analytic_face_relations",
+          "version": "0.1"
+        }
+      },
+      {
+        "kind": "perpendicular_faces",
+        "definition_id": "def_0",
+        "subjects": [
+          "f1",
+          "f2"
+        ],
+        "metrics": {
+          "angle_error_rad": 0.0
+        },
+        "tolerance": {
+          "angle_rad": 1e-06,
+          "distance_mm": 0.0001
+        },
+        "detector": {
+          "name": "analytic_face_relations",
+          "version": "0.1"
+        }
+      },
+      {
+        "kind": "perpendicular_faces",
+        "definition_id": "def_0",
+        "subjects": [
+          "f1",
+          "f3"
+        ],
+        "metrics": {
+          "angle_error_rad": 0.0
+        },
+        "tolerance": {
+          "angle_rad": 1e-06,
+          "distance_mm": 0.0001
+        },
+        "detector": {
+          "name": "analytic_face_relations",
+          "version": "0.1"
+        }
+      },
+      {
+        "kind": "perpendicular_faces",
+        "definition_id": "def_0",
+        "subjects": [
+          "f1",
+          "f8"
+        ],
+        "metrics": {
+          "angle_error_rad": 0.0
+        },
+        "tolerance": {
+          "angle_rad": 1e-06,
+          "distance_mm": 0.0001
+        },
+        "detector": {
+          "name": "analytic_face_relations",
+          "version": "0.1"
+        }
+      },
+      {
+        "kind": "perpendicular_faces",
+        "definition_id": "def_0",
+        "subjects": [
+          "f1",
+          "f9"
+        ],
+        "metrics": {
+          "angle_error_rad": 0.0
+        },
+        "tolerance": {
+          "angle_rad": 1e-06,
+          "distance_mm": 0.0001
+        },
+        "detector": {
+          "name": "analytic_face_relations",
+          "version": "0.1"
+        }
+      },
+      {
+        "kind": "parallel_faces",
+        "definition_id": "def_0",
+        "subjects": [
+          "f2",
+          "f3"
+        ],
+        "metrics": {
+          "angle_error_rad": 0.0,
+          "signed_distance_mm": -40.0,
+          "normal_dot": -1.0
+        },
+        "tolerance": {
+          "angle_rad": 1e-06,
+          "distance_mm": 0.0001
+        },
+        "detector": {
+          "name": "analytic_face_relations",
+          "version": "0.1"
+        }
+      },
+      {
+        "kind": "perpendicular_faces",
+        "definition_id": "def_0",
+        "subjects": [
+          "f2",
+          "f4"
+        ],
+        "metrics": {
+          "angle_error_rad": 0.0
+        },
+        "tolerance": {
+          "angle_rad": 1e-06,
+          "distance_mm": 0.0001
+        },
+        "detector": {
+          "name": "analytic_face_relations",
+          "version": "0.1"
+        }
+      },
+      {
+        "kind": "perpendicular_faces",
+        "definition_id": "def_0",
+        "subjects": [
+          "f2",
+          "f8"
+        ],
+        "metrics": {
+          "angle_error_rad": 0.0
+        },
+        "tolerance": {
+          "angle_rad": 1e-06,
+          "distance_mm": 0.0001
+        },
+        "detector": {
+          "name": "analytic_face_relations",
+          "version": "0.1"
+        }
+      },
+      {
+        "kind": "perpendicular_faces",
+        "definition_id": "def_0",
+        "subjects": [
+          "f2",
+          "f9"
+        ],
+        "metrics": {
+          "angle_error_rad": 0.0
+        },
+        "tolerance": {
+          "angle_rad": 1e-06,
+          "distance_mm": 0.0001
+        },
+        "detector": {
+          "name": "analytic_face_relations",
+          "version": "0.1"
+        }
+      },
+      {
+        "kind": "perpendicular_faces",
+        "definition_id": "def_0",
+        "subjects": [
+          "f3",
+          "f4"
+        ],
+        "metrics": {
+          "angle_error_rad": 0.0
+        },
+        "tolerance": {
+          "angle_rad": 1e-06,
+          "distance_mm": 0.0001
+        },
+        "detector": {
+          "name": "analytic_face_relations",
+          "version": "0.1"
+        }
+      },
+      {
+        "kind": "perpendicular_faces",
+        "definition_id": "def_0",
+        "subjects": [
+          "f3",
+          "f8"
+        ],
+        "metrics": {
+          "angle_error_rad": 0.0
+        },
+        "tolerance": {
+          "angle_rad": 1e-06,
+          "distance_mm": 0.0001
+        },
+        "detector": {
+          "name": "analytic_face_relations",
+          "version": "0.1"
+        }
+      },
+      {
+        "kind": "perpendicular_faces",
+        "definition_id": "def_0",
+        "subjects": [
+          "f3",
+          "f9"
+        ],
+        "metrics": {
+          "angle_error_rad": 0.0
+        },
+        "tolerance": {
+          "angle_rad": 1e-06,
+          "distance_mm": 0.0001
+        },
+        "detector": {
+          "name": "analytic_face_relations",
+          "version": "0.1"
+        }
+      },
+      {
+        "kind": "parallel_faces",
+        "definition_id": "def_0",
+        "subjects": [
+          "f8",
+          "f9"
+        ],
+        "metrics": {
+          "angle_error_rad": 0.0,
+          "signed_distance_mm": 15.0,
+          "normal_dot": 1.0
+        },
+        "tolerance": {
+          "angle_rad": 1e-06,
+          "distance_mm": 0.0001
+        },
+        "detector": {
+          "name": "analytic_face_relations",
+          "version": "0.1"
+        }
+      }
+    ]
+  },
+  "assertions": [
+    {
+      "proposition_id": "closed",
+      "predicate": "solid_closed",
+      "subjects": [
+        {
+          "definition_id": "def_0"
+        }
+      ],
+      "parameters": {},
+      "assumptions": [
+        "rigid_body",
+        "analytic_surface_exact_as_extracted"
+      ]
+    },
+    {
+      "proposition_id": "base_faces_parallel",
+      "predicate": "faces_parallel",
+      "subjects": [
+        {
+          "definition_id": "def_0",
+          "face_id": "f0"
+        },
+        {
+          "definition_id": "def_0",
+          "face_id": "f8"
+        }
+      ],
+      "parameters": {
+        "tolerance_rad": 1e-06
+      },
+      "assumptions": [
+        "rigid_body",
+        "analytic_surface_exact_as_extracted"
+      ]
+    },
+    {
+      "proposition_id": "end_faces_parallel",
+      "predicate": "faces_parallel",
+      "subjects": [
+        {
+          "definition_id": "def_0",
+          "face_id": "f1"
+        },
+        {
+          "definition_id": "def_0",
+          "face_id": "f4"
+        }
+      ],
+      "parameters": {
+        "tolerance_rad": 0.0017453292519943296
+      },
+      "assumptions": [
+        "rigid_body",
+        "analytic_surface_exact_as_extracted"
+      ]
+    },
+    {
+      "proposition_id": "end_square_to_bottom",
+      "predicate": "faces_perpendicular",
+      "subjects": [
+        {
+          "definition_id": "def_0",
+          "face_id": "f0"
+        },
+        {
+          "definition_id": "def_0",
+          "face_id": "f1"
+        }
+      ],
+      "parameters": {
+        "tolerance_rad": 1e-06
+      },
+      "assumptions": [
+        "rigid_body",
+        "analytic_surface_exact_as_extracted"
+      ]
+    },
+    {
+      "proposition_id": "base_thickness",
+      "predicate": "planar_distance_within",
+      "subjects": [
+        {
+          "definition_id": "def_0",
+          "face_id": "f0"
+        },
+        {
+          "definition_id": "def_0",
+          "face_id": "f8"
+        }
+      ],
+      "parameters": {
+        "target_distance_mm": 10.0,
+        "tolerance_mm": 0.05,
+        "angle_tolerance_rad": 1e-06
+      },
+      "assumptions": [
+        "rigid_body",
+        "analytic_surface_exact_as_extracted"
+      ]
+    },
+    {
+      "proposition_id": "overall_height",
+      "predicate": "planar_distance_within",
+      "subjects": [
+        {
+          "definition_id": "def_0",
+          "face_id": "f0"
+        },
+        {
+          "definition_id": "def_0",
+          "face_id": "f9"
+        }
+      ],
+      "parameters": {
+        "target_distance_mm": 25.0,
+        "tolerance_mm": 0.01,
+        "angle_tolerance_rad": 1e-06
+      },
+      "assumptions": [
+        "rigid_body",
+        "analytic_surface_exact_as_extracted"
+      ]
+    },
+    {
+      "proposition_id": "overall_height_wrong_target",
+      "predicate": "planar_distance_within",
+      "subjects": [
+        {
+          "definition_id": "def_0",
+          "face_id": "f0"
+        },
+        {
+          "definition_id": "def_0",
+          "face_id": "f9"
+        }
+      ],
+      "parameters": {
+        "target_distance_mm": 24.9,
+        "tolerance_mm": 0.05,
+        "angle_tolerance_rad": 1e-06
+      },
+      "assumptions": [
+        "rigid_body",
+        "analytic_surface_exact_as_extracted"
+      ]
+    },
+    {
+      "proposition_id": "bore_coaxial_with_boss_tight",
+      "predicate": "axes_coaxial",
+      "subjects": [
+        {
+          "definition_id": "def_0",
+          "face_id": "f6"
+        },
+        {
+          "definition_id": "def_0",
+          "face_id": "f10"
+        }
+      ],
+      "parameters": {
+        "angle_tolerance_rad": 1e-06,
+        "distance_tolerance_mm": 0.01
+      },
+      "assumptions": [
+        "rigid_body",
+        "analytic_surface_exact_as_extracted"
+      ]
+    },
+    {
+      "proposition_id": "bore_coaxial_with_boss_loose",
+      "predicate": "axes_coaxial",
+      "subjects": [
+        {
+          "definition_id": "def_0",
+          "face_id": "f6"
+        },
+        {
+          "definition_id": "def_0",
+          "face_id": "f10"
+        }
+      ],
+      "parameters": {
+        "angle_tolerance_rad": 1e-06,
+        "distance_tolerance_mm": 0.1
+      },
+      "assumptions": [
+        "rigid_body",
+        "analytic_surface_exact_as_extracted"
+      ]
+    },
+    {
+      "proposition_id": "mounting_hole_coaxial_with_bore",
+      "predicate": "axes_coaxial",
+      "subjects": [
+        {
+          "definition_id": "def_0",
+          "face_id": "f5"
+        },
+        {
+          "definition_id": "def_0",
+          "face_id": "f6"
+        }
+      ],
+      "parameters": {
+        "angle_tolerance_rad": 1e-06,
+        "distance_tolerance_mm": 0.01
+      },
+      "assumptions": [
+        "rigid_body",
+        "analytic_surface_exact_as_extracted"
+      ]
+    },
+    {
+      "proposition_id": "base_faces_parallel_proven",
+      "predicate": "faces_parallel",
+      "subjects": [
+        {
+          "definition_id": "def_0",
+          "face_id": "f0"
+        },
+        {
+          "definition_id": "def_0",
+          "face_id": "f8"
+        }
+      ],
+      "parameters": {
+        "tolerance_rad": 1e-06
+      },
+      "assumptions": [
+        "rigid_body",
+        "analytic_surface_exact_as_extracted"
+      ],
+      "required_evidence": "proven"
+    },
+    {
+      "proposition_id": "min_wall",
+      "predicate": "min_wall_thickness_at_least",
+      "subjects": [
+        {
+          "definition_id": "def_0",
+          "face_id": "f6"
+        },
+        {
+          "definition_id": "def_0",
+          "face_id": "f5"
+        }
+      ],
+      "parameters": {
+        "min_thickness_mm": 2.0
+      },
+      "assumptions": [
+        "rigid_body",
+        "analytic_surface_exact_as_extracted"
+      ]
+    }
+  ]
+}

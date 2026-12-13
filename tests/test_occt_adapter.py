@@ -217,3 +217,13 @@ def test_committed_pair_documents_are_up_to_date(step):
     committed = json.loads(step.with_suffix(".ir.json").read_text(encoding="utf-8"))
     fresh = read_step(step).to_dict()
     assert _close(fresh, committed) == [], "re-run `pixi run gen-ir` and review the diff"
+
+
+def test_committed_bracket_observed_is_up_to_date():
+    """The analysis example's observed data still comes out of the adapter unchanged (the
+    inferred relations and the report are checked in the core-only tests)."""
+    step = ROOT / "testdata" / "analysis" / "bracket.step"
+    committed = json.loads(step.with_suffix(".ir.json").read_text(encoding="utf-8"))
+    fresh = read_step(step).to_dict()
+    for key in ("schema_version", "provenance", "observed", "discretisation"):
+        assert _close(fresh[key], committed[key]) == [], f"{key}: re-run `pixi run gen-analysis`"

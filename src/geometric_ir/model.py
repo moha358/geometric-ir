@@ -368,26 +368,122 @@ class Discretisation:
                 "definitions": {k: v.to_dict() for k, v in self.definitions.items()}}
 
 
-# -- inferred (item structure not yet defined in v0.1) ----------------------------------------
+# -- inferred ---------------------------------------------------------------------------------
+
+
+@dataclass
+class Tool:
+    """A named, versioned producer: a relation detector or a checker."""
+
+    name: str
+    version: str
+
+    @classmethod
+    def from_dict(cls, d: dict[str, Any]) -> Tool:
+        return cls(d["name"], d["version"])
+
+    def to_dict(self) -> dict[str, Any]:
+        return {"name": self.name, "version": self.version}
+
+
+@dataclass
+class Relation:
+    """A geometric relation between two faces of one definition, inferred within a tolerance.
+
+    Never authored CAD data (ADR 0003): it records which detector found it, the residuals it
+    measured, and the tolerance it accepted them with."""
+
+    kind: str  # parallel_faces | perpendicular_faces | coaxial_faces | coplanar_faces
+    definition_id: str
+    subjects: tuple[str, str]
+    metrics: dict[str, float]
+    tolerance: dict[str, float]
+    detector: Tool
+
+    @classmethod
+    def from_dict(cls, d: dict[str, Any]) -> Relation:
+        return cls(d["kind"], d["definition_id"], tuple(d["subjects"]), dict(d["metrics"]),
+                   dict(d["tolerance"]), Tool.from_dict(d["detector"]))
+
+    def to_dict(self) -> dict[str, Any]:
+        return {
+            "kind": self.kind,
+            "definition_id": self.definition_id,
+            "subjects": list(self.subjects),
+            "metrics": dict(self.metrics),
+            "tolerance": dict(self.tolerance),
+            "detector": self.detector.to_dict(),
+        }
 
 
 @dataclass
 class Inferred:
-    """Derived relations and feature candidates. Items are plain dicts until v0.1 defines them."""
+    """Derived relations and feature candidates. Feature items are plain dicts: not defined in v0.1."""
 
-    relations: list[dict[str, Any]] | None = None
+    relations: list[Relation] | None = None
     features: list[dict[str, Any]] | None = None
 
     @classmethod
     def from_dict(cls, d: dict[str, Any]) -> Inferred:
-        return cls(d.get("relations"), d.get("features"))
+        rel = d.get("relations")
+        return cls(None if rel is None else [Relation.from_dict(r) for r in rel], d.get("features"))
 
     def to_dict(self) -> dict[str, Any]:
         out: dict[str, Any] = {}
         if self.relations is not None:
-            out["relations"] = self.relations
+            out["relations"] = [r.to_dict() for r in self.relations]
         if self.features is not None:
             out["features"] = self.features
+        return out
+
+
+# -- assertions (verification-contract.md §2) -------------------------------------------------
+
+
+@dataclass
+class Subject:
+    """A target of a proposition: a definition, or one face of it."""
+
+    definition_id: str
+    face_id: str | None = None
+
+    @classmethod
+    def from_dict(cls, d: dict[str, Any]) -> Subject:
+        return cls(d["definition_id"], d.get("face_id"))
+
+    def to_dict(self) -> dict[str, Any]:
+        out: dict[str, Any] = {"definition_id": self.definition_id}
+        if self.face_id is not None:
+            out["face_id"] = self.face_id
+        return out
+
+
+@dataclass
+class Proposition:
+    """A claim to be checked, stated without naming any checker."""
+
+    proposition_id: str
+    predicate: str
+    subjects: list[Subject]
+    parameters: dict[str, Any] = field(default_factory=dict)
+    assumptions: list[str] = field(default_factory=list)
+    required_evidence: str | None = None
+
+    @classmethod
+    def from_dict(cls, d: dict[str, Any]) -> Proposition:
+        return cls(d["proposition_id"], d["predicate"], [Subject.from_dict(s) for s in d["subjects"]],
+                   dict(d["parameters"]), list(d["assumptions"]), d.get("required_evidence"))
+
+    def to_dict(self) -> dict[str, Any]:
+        out: dict[str, Any] = {
+            "proposition_id": self.proposition_id,
+            "predicate": self.predicate,
+            "subjects": [s.to_dict() for s in self.subjects],
+            "parameters": dict(self.parameters),
+            "assumptions": list(self.assumptions),
+        }
+        if self.required_evidence is not None:
+            out["required_evidence"] = self.required_evidence
         return out
 
 
@@ -400,7 +496,7 @@ class Document:
     observed: Observed
     discretisation: Discretisation | None = None
     inferred: Inferred | None = None
-    assertions: list[dict[str, Any]] | None = None
+    assertions: list[Proposition] | None = None
     schema_version: str = SCHEMA_VERSION
 
     @classmethod
@@ -413,7 +509,7 @@ class Document:
             observed=Observed.from_dict(d["observed"]),
             discretisation=Discretisation.from_dict(d["discretisation"]) if "discretisation" in d else None,
             inferred=Inferred.from_dict(d["inferred"]) if "inferred" in d else None,
-            assertions=d.get("assertions"),
+            assertions=[Proposition.from_dict(a) for a in d["assertions"]] if "assertions" in d else None,
             schema_version=d["schema_version"],
         )
 
@@ -428,7 +524,7 @@ class Document:
         if self.inferred is not None:
             out["inferred"] = self.inferred.to_dict()
         if self.assertions is not None:
-            out["assertions"] = self.assertions
+            out["assertions"] = [a.to_dict() for a in self.assertions]
         return out
 
     def occurrences(self) -> Iterator[Occurrence]:
