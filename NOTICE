@@ -1,0 +1,18 @@
+geometric-ir
+Copyright 2026 moha358
+
+This product is licensed under the Apache License, Version 2.0 (see LICENSE).
+
+This repository does not redistribute third-party binaries or sources.
+The core IR package (`geometric_ir`) depends only on the Python standard library
+(and optional pure-Python schema tooling). Optional adapters depend at runtime
+on the following projects, which users obtain themselves (via `pixi install`,
+see docs/adr/0001-core-dependency-boundary-and-distribution.md):
+
+- Open CASCADE Technology (OCCT) — LGPL-2.1 with the Open CASCADE Exception 1.0
+- OCP (CadQuery) — Apache-2.0
+- CadQuery — Apache-2.0
+- OpenUSD (usd-core) — Tomorrow Open Source Technology License 1.0
+
+If you redistribute binaries, Docker images or wheels that include these
+optional dependencies, you must satisfy their respective licenses.

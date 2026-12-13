@@ -1,0 +1,32 @@
+# Roadmap
+
+Milestones are defined by completion criteria, not dates. Scope and non-goals: [docs/scope.md](docs/scope.md).
+
+## Current: v0.1 — Core IR, OCCT adapter, and dual-consumer verification
+**Design complete (2026-12-14):**
+- Scope, positioning against existing formats, and limitations ([docs/scope.md](docs/scope.md), [docs/research/existing-representations.md](docs/research/existing-representations.md), [docs/known-limitations.md](docs/known-limitations.md)).
+- v0.1 IR data model and provenance schema ([docs/design/data-model.md](docs/design/data-model.md)).
+- Experimental minimal contract for geometric propositions and verification reports ([docs/design/verification-contract.md](docs/design/verification-contract.md)).
+- Architecture decisions on dependency boundaries, licensing, epistemic separation, and staged integration ([docs/adr/](docs/adr/README.md)).
+
+**Implementation criteria for v0.1 completion:**
+1. Pure-Python `geometric_ir` core package reads, writes, and schema-validates `.ir.json` files without `OCP` or `usd-core` installed.
+2. OCCT adapter extracts assembly hierarchy, part definitions, B-Rep topology and analytic surface summaries, AP242 occurrence UUIDs, and per-face tessellation provenance (including missing faces and approximation errors).
+3. Occurrence-level revision matching runs directly on IR documents and reproduces zero mis-inheritance and identical retention metrics on the [cad-to-usd-bridge](https://github.com/moha358/cad-to-usd-bridge) synthetic revision pairs.
+4. At least one independent geometric/topological analyser consumes the same IR (without calling OCCT) to infer candidate relations (e.g. parallel/coaxial faces) and emit an evidence-typed check report.
+5. CI passes on supported platforms (`linux-64`, `linux-aarch64`, `osx-arm64`) using synthetic, self-made test assets.
+
+## Next: v0.2 — Downstream bridge migration and richer relation extraction
+- Migrate `cad-to-usd-bridge` to consume `geometric-ir` for STEP ingestion, provenance reporting, and occurrence matching without any regression in edit-retention metrics ([ADR 0004](docs/adr/0004-staged-integration-with-cad-to-usd-bridge.md)).
+- Evaluate real-CAD exported STEP revision pairs (with and without AP242 persistent UUIDs).
+- Expand inferred B-Rep feature candidates (cylindrical holes, countersinks, planar mating faces) and graph export helpers.
+
+## Later
+- Pluggable verification backends consuming the verification contract (interval/numerical bounds, SMT, and formal proof witnesses where appropriate).
+- Synthetic benchmark problem adapters consuming and validating against `geometric-ir`.
+
+## Not planned
+- Replacing STEP AP242, OCCT XDE, or OpenUSD as a general-purpose 3D storage or rendering format.
+- Persistent naming of B-Rep faces and edges across arbitrary CAD topology edits (Topological Naming Problem).
+- Embedding heavy native dependencies (`OCP`, `usd-core`) in the core IR package.
+- Binary, Docker, or wheel redistribution of OCCT, OCP, or OpenUSD ([ADR 0001](docs/adr/0001-core-dependency-boundary-and-distribution.md)).

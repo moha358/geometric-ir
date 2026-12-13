@@ -1,0 +1,10 @@
+# Architecture Decision Records
+
+New records: copy `0000-template.md` and number sequentially.
+
+| # | Title | Status |
+|---|---|---|
+| [0001](0001-core-dependency-boundary-and-distribution.md) | Pure-Python core boundary, optional native adapters, and source distribution | Accepted |
+| [0002](0002-code-license.md) | License of this project's code (Apache-2.0) | Accepted |
+| [0003](0003-epistemic-separation-and-mesh-boundary.md) | Epistemic separation (`observed` / `inferred` / `asserted`) and keeping bulk mesh buffers out of JSON | Accepted |
+| [0004](0004-staged-integration-with-cad-to-usd-bridge.md) | Staged integration with `cad-to-usd-bridge` | Accepted |

@@ -1,0 +1,18 @@
+# geometric-ir（日本語の概要）
+
+産業CAD（STEP / OCCT XDE）、シーン記述（OpenUSD）、幾何・工学検証ツールの間で、**要素の対応関係・推論結果・変換来歴（近似や欠落）**を保持する軽量な中間表現（IR）です。
+
+正式な文書は英語です。詳細は [README.md](README.md) を参照してください。
+
+## 現状（v0.1 設計立ち上げ）
+- スコープ定義、データモデル仕様、検証報告の最小契約仕様、および初期アーキテクチャ決定記録（ADR 0001〜0004）を策定済みです。
+- コード実装はこれから着手します（[ROADMAP.md](ROADMAP.md)、[既知の制約](docs/known-limitations.md)）。
+
+## 設計方針
+1. **既存規格を置き換えない**: STEP AP242、OCCT XDE、OpenUSD の代替ではなく、変換や解析をまたいで来歴と対応を追跡するための補助層に徹します。
+2. **情報の由来の分離**: CADから直接読み取った観測事実（`observed`）、許容誤差付きで推定した特徴・幾何関係（`inferred`）、外部から与えた要求・命題（`asserted`）を混同しません（[ADR 0003](docs/adr/0003-epistemic-separation-and-mesh-boundary.md)）。
+3. **純Pythonコアとアダプタ分離**: IRの読み書き・スキーマ検証・改版差分照合・検証報告契約は `OCP` や `usd-core` なしで動作する純Pythonとし、ネイティブ依存はオプショナルなアダプタに閉じ込めます（[ADR 0001](docs/adr/0001-core-dependency-boundary-and-distribution.md)）。
+4. **実利用からの抽出**: [cad-to-usd-bridge](https://github.com/moha358/cad-to-usd-bridge) の再取込・改版照合基盤と、独立した幾何・位相解析の双方が同じIRを利用し、誤継承ゼロの評価指標を損なわないことを検証条件とします（[ADR 0004](docs/adr/0004-staged-integration-with-cad-to-usd-bridge.md)）。
+
+## ライセンス
+Apache-2.0（[LICENSE](LICENSE), [NOTICE](NOTICE)）。

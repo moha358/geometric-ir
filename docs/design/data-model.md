@@ -1,0 +1,123 @@
+# v0.1 Data Model and Provenance Specification
+
+Status: v0.1 draft specification (2026-12-14).
+
+## 1. Conventions and Canonical Units
+To avoid unit-mismatch bugs across consumers while keeping full traceability to the source file:
+- **Length:** millimetres (`mm`). Source files in metres, inches, etc. are converted on ingestion, and the original unit declared in the STEP file is recorded in `provenance.source_length_unit`.
+- **Angle:** radians (`rad`).
+- **Transforms:** 4x4 row-major matrices using the **row-vector convention** (`p' = p * M`, translation in row 3) — matching OpenUSD and `cad-to-usd-bridge` so occurrences map without silent transposition bugs.
+- **Colours:** linear RGB `[r, g, b]` in `[0.0, 1.0]`.
+- **Vectors and axes:** unit vectors `[x, y, z]` in the part definition's local coordinate frame unless explicitly noted as world-frame.
+
+## 2. Top-Level Document Structure (`schema_version: "0.1"`)
+Every `.ir.json` document separates provenance, observed CAD content, inferred relations, and optional assertions into distinct top-level keys ([ADR 0003](../adr/0003-epistemic-separation-and-mesh-boundary.md)):
+
+```json
+{
+  "schema_version": "0.1",
+  "provenance": { ... },
+  "observed": {
+    "root": { ... },
+    "definitions": { ... }
+  },
+  "discretisation": { ... },
+  "inferred": {
+    "relations": [ ... ],
+    "features": [ ... ]
+  },
+  "assertions": [ ... ]
+}
+```
+
+`discretisation`, `inferred`, and `assertions` may be empty or omitted when an adapter only extracts B-Rep structure. Consumers must never treat entries under `inferred` as explicit CAD authoring data.
+
+## 3. Provenance (`provenance`)
+Records where the IR came from and what extracted it:
+- `source_file`: basename of the input file (no host-specific absolute paths by default).
+- `source_sha256`: hex SHA-256 digest of the input file bytes.
+- `source_format`: e.g. `"STEP"`.
+- `source_length_unit`: unit string detected before normalisation (e.g. `"mm"`, `"m"`, `"in"`, or `"unknown"`).
+- `extractor`: `{ "name": "geometric-ir-occt", "version": "...", "kernel": "OCCT 7.x" }`.
+- `warnings`: list of structured or human-readable warnings emitted during reading (e.g. duplicate NAUO IDs causing an AP242 UUID to be ignored).
+
+## 4. Observed Assembly and B-Rep Summary (`observed`)
+
+### 4.1 Assembly tree (`Occurrence`)
+- `occ_id`: deterministic local identifier within this document (e.g. `"occ_0"`, `"occ_1"`). Not assumed stable across revisions.
+- `name`: occurrence name (from STEP `NAUO` name, falling back to product definition name, never raw sequential `NAUO` numeric IDs).
+- `kind`: `"assembly"` | `"part"`.
+- `definition_id`: key into `observed.definitions` when `kind == "part"`, else `null`.
+- `transform`: 16-element row-major 4x4 matrix relative to parent (`mm`).
+- `color`: `[r, g, b]` occurrence-level override or `null`.
+- `source_label`: XDE label entry (e.g. `"0:1:1:2"`) for within-run traceability.
+- `persistent_id`: explicit persistent identifier from the source CAD file if present (e.g. `{ "scheme": "ap242_uuid", "value": "..." }`), else `null`.
+- `children`: list of child `Occurrence` objects (sibling order is preserved from the file for deterministic serialisation, **never** used as identity evidence).
+
+### 4.2 Part definitions (`PartDefinition`)
+Each shared STEP product with geometry appears once under `observed.definitions[def_id]`:
+- `def_id`: local definition identifier within one read (e.g. `"def_0"`).
+- `name`: product name.
+- `source_label`: XDE shape label entry.
+- `color`: definition-level `[r, g, b]` or `null`.
+- `mass_properties`:
+  - `volume_mm3`, `area_mm2`
+  - `center_of_mass_mm`: `[x, y, z]`
+  - `bbox_min_mm`: `[x0, y0, z0]`, `bbox_max_mm`: `[x1, y1, z1]`
+- `topology_counts`: `{ "solids": int, "shells": int, "faces": int, "edges": int, "vertices": int }`
+- `fingerprint`: 16-char hex digest of rounded global mass/bounding-box/topology properties (compatible with `cad-to-usd-bridge`'s shape fingerprint, used only as one matching signal alongside name and placement).
+- `brep`:
+  - `is_closed_solid`: boolean (`true` when every shell is closed and orientable as reported by the kernel).
+  - `faces`: list of `FaceRecord`:
+    - `face_id`: snapshot-local ID (`"f0"`, `"f1"`, …).
+    - `surface_type`: `"plane"` | `"cylinder"` | `"cone"` | `"sphere"` | `"torus"` | `"bspline"` | `"other"`.
+    - `orientation`: `"forward"` | `"reversed"` | `"internal"` | `"external"`.
+    - `area_mm2`: exact B-Rep face area reported by the kernel.
+    - `parameters`: type-specific canonical analytic parameters in the definition frame ( Accounting for face orientation where outward normal matters ):
+      - `plane`: `{ "origin_mm": [x, y, z], "normal": [nx, ny, nz] }` (`normal` is the outward face normal, i.e. geometric plane normal flipped when `orientation == "reversed"`).
+      - `cylinder`: `{ "axis_origin_mm": [x, y, z], "axis_dir": [dx, dy, dz], "radius_mm": r, "sense": "outward" | "inward" }` (`inward` indicates a concave cylindrical face such as a bore/hole).
+      - `cone`: `{ "apex_mm": [x, y, z], "axis_dir": [dx, dy, dz], "semi_angle_rad": a }`.
+      - `sphere`: `{ "center_mm": [x, y, z], "radius_mm": r }`.
+      - `torus`: `{ "center_mm": [x, y, z], "axis_dir": [dx, dy, dz], "major_radius_mm": R, "minor_radius_mm": r }`.
+      - `bspline` / `other`: `{}` (summary only in v0.1).
+  - `edges`: list of `EdgeRecord`:
+    - `edge_id`: snapshot-local ID (`"e0"`, `"e1"`, …).
+    - `curve_type`: `"line"` | `"circle"` | `"ellipse"` | `"bspline"` | `"other"`.
+    - `length_mm`: arc length.
+    - `adjacent_faces`: list of incident `face_id`s (forming the face-adjacency multigraph).
+    - `is_seam`: boolean (e.g. periodic seam edge on a full cylinder).
+
+## 5. Discretisation Provenance (`discretisation`)
+When tessellation is run, `discretisation` records settings and per-face approximation quality **without** dumping raw vertex/normal buffers into the JSON ([ADR 0003](../adr/0003-epistemic-separation-and-mesh-boundary.md)):
+- `settings`: `{ "linear_deflection_mm": float, "angular_deflection_rad": float }`.
+- `definitions[def_id]`:
+  - `triangles_total`: int
+  - `faces_total`: int
+  - `faces_missing`: int
+  - `max_deflection_mm`: float
+  - `area_brep_mm2`: float
+  - `area_mesh_mm2`: float
+  - `area_rel_error`: float | null
+  - `face_patches`: list of `{ "face_id": "f0", "triangles": int, "deflection_mm": float, "missing": bool }`
+
+In-memory mesh buffers (`MeshBuffer` keyed by `def_id` and `face_id` triangle ranges) are passed directly in Python when piping `OCCT Adapter -> USD Writer` in a single process.
+
+## 6. Inferred Relations and Features (`inferred`)
+Computed over `observed` data by named, versioned detectors with explicit tolerances:
+- `relations`: entries such as:
+  - `kind`: `"parallel_faces"` | `"perpendicular_faces"` | `"coaxial_faces"` | `"coplanar_faces"`
+  - `definition_id`: `def_id` (or occurrence-qualified pair for assembly-level checks)
+  - `subjects`: `["f0", "f3"]`
+  - `metrics`: e.g. `{ "angle_error_rad": 0.0, "signed_distance_mm": 12.0 }`
+  - `tolerance`: `{ "angle_rad": 1e-6, "distance_mm": 1e-4 }`
+  - `detector`: `{ "name": "analytic_face_relations", "version": "0.1" }`
+- `features`: candidate engineering features (e.g. `cylindrical_bore_candidate` formed by one or more coaxial inward cylindrical faces), always marked as candidates rather than authored CAD features.
+
+## 7. Cross-Revision Occurrence Matching on IR
+Matching an old IR document (`rev_a.ir.json`, or a saved part-map projection) against a new IR document (`rev_b.ir.json`) runs in pure Python per matched parent assembly, in strict evidence order:
+1. **`uuid`**: 1:1 match on `persistent_id` (`ap242_uuid`). When the new revision carries UUIDs, a missing old UUID is immediately classified `removed` without falling back to weaker signals.
+2. **`exact`**: same kind, name, `fingerprint`, and local `transform` (within `1e-4 mm`), unique both ways.
+3. **`unique_name`**: name appears once among old siblings and once among new siblings, and at least one of `fingerprint` or `transform` is unchanged.
+4. **`renamed`**: parts only; same `fingerprint` and `transform`, unique both ways, and neither the old nor new name survives among siblings.
+
+Unmatched old occurrences with surviving same-name or same-fingerprint candidates are classified `ambiguous`; those without candidates are `removed`. Sibling order is never consulted.
