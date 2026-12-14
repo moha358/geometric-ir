@@ -11,3 +11,4 @@ New records: copy `0000-template.md` and number sequentially.
 | [0005](0005-schema-validation.md) | Schema validation with the standard library, plus a published JSON Schema | Accepted |
 | [0006](0006-relations-propositions-and-numerical-checker.md) | Structure of inferred relations and propositions, and verdict rules of the numerical checker | Accepted |
 | [0007](0007-unique-names-among-identical-parts.md) | A unique name is not enough among identical parts | Accepted |
+| [0008](0008-move-hole-candidates-to-v0.2.md) | Move cylindrical hole candidates from v0.1 to v0.2 | Accepted |

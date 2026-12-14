@@ -115,7 +115,7 @@ Computed over `observed` data by named, versioned detectors with explicit tolera
   Implemented in `geometric_ir.analysis` (`geometric-ir analyse`). Planes are compared by normals: `coplanar_faces` when parallel and on the same plane, else `parallel_faces` (opposite normals included, `normal_dot` tells them apart), else `perpendicular_faces`. Axial faces (cylinder, cone, torus) are `coaxial_faces` when their axes are parallel and each axis point lies on the other axis. Metrics: `angle_error_rad` always; `signed_distance_mm` (along the first face's normal) and `normal_dot` for parallel / coplanar; `axis_distance_mm` for coaxial. Default tolerance `{ "angle_rad": 1e-6, "distance_mm": 1e-4 }`. Faces are treated as their underlying surfaces; trims are not considered ([ADR 0006](../adr/0006-relations-propositions-and-numerical-checker.md)).
 - `features`: candidate engineering features (e.g. `cylindrical_bore_candidate` formed by one or more coaxial inward cylindrical faces), always marked as candidates rather than authored CAD features.
 
-Not yet defined: `inferred.features` items are validated only as objects; no detector produces them in v0.1.
+Not yet defined: `inferred.features` items are validated only as objects; no detector produces them in v0.1. Feature candidates are planned for v0.2 ([ADR 0008](../adr/0008-move-hole-candidates-to-v0.2.md)).
 
 ## 6a. Assertions (`assertions`)
 Propositions as defined in the [verification contract](verification-contract.md) §2: `proposition_id`, `predicate`, `subjects` (`{ "definition_id": ..., "face_id": ... }`, face optional), `parameters`, `assumptions`, optional `required_evidence`. Verification reports are separate documents, never stored in the IR.

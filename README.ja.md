@@ -5,7 +5,7 @@
 正式な文書は英語です。詳細は [README.md](README.md) を参照してください。
 
 ## 現状（v0.1.2、実験的リリース 2026-12-15）
-- スコープ定義、データモデル仕様、検証報告の最小契約仕様、およびアーキテクチャ決定記録（ADR 0001〜0007）を策定済みです。
+- スコープ定義、データモデル仕様、検証報告の最小契約仕様、およびアーキテクチャ決定記録（ADR 0001〜0008）を策定済みです。
 - 純Pythonのデータモデル、厳密なJSON読み書き、スキーマ検証（JSON Schemaも公開）と、コア専用（ネイティブ依存なし）／アダプタ（OCCT・OpenUSD）の2つの pixi 環境を用意しました。OCCTアダプタ（STEP → `.ir.json`）と改版間の部品出現照合も実装済みで、cad-to-usd-bridge の合成改版ペア9組で判断がすべて一致することを確認しています。さらに、IRだけから面の関係（平行・垂直・同一平面・同軸）を推論する独立解析器と、命題を数値検査して証拠の種類付きの検証報告を出す実験的な検査器を実装しました。cad-to-usd-bridge は geometric-ir 経由で STEP を読み込み、部品を照合します。USD を書き出すたびにその IR を隣に保存し、USD の各プリムと各三角形に IR の ID を記録するので、IR 上の検査結果を USD のどの部分に当たるかまでたどれます（`cad2usd locate`、[bridge の ADR 0010](https://github.com/moha358/cad-to-usd-bridge/blob/main/docs/adr/0010-link-usd-to-geometric-ir.md)）。特徴候補や区間演算・SMT・形式証明のバックエンドは未実装です（[ROADMAP.md](ROADMAP.md)、[既知の制約](docs/known-limitations.md)）。
 
 ## 設計方針

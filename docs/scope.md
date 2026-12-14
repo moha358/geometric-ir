@@ -1,6 +1,6 @@
 # Scope
 
-Status: decided 2026-12-14. Changes require an ADR.
+Status: decided 2026-12-14, amended 2026-12-15 ([ADR 0008](adr/0008-move-hole-candidates-to-v0.2.md)). Changes require an ADR.
 
 ## What this project is for
 Providing a small, machine-readable intermediate representation (`geometric-ir`) that preserves **element correspondence, approximation provenance, and epistemic provenance (`observed` vs. `inferred` vs. `asserted`)** between CAD B-Rep files (STEP via OCCT XDE), OpenUSD scenes, and downstream geometric or engineering checkers.
@@ -22,7 +22,7 @@ It is an **auxiliary semantic layer**, not a replacement for STEP AP242, OCCT XD
 - Assembly hierarchy (`Occurrence`) and shared shapes (`PartDefinition`) with canonical units (`mm`, `rad`, linear RGB, row-vector 4x4 matrices) and AP242 occurrence UUIDs when present.
 - Observed B-Rep topology and analytic summaries per part definition: solid/shell/face/edge/vertex counts, closedness flags, analytic surface types (`plane`, `cylinder`, `cone`, `sphere`, `torus`, `bspline`, `other`) with canonical parameters, face orientations, and face-adjacency edges.
 - Per-face and per-definition tessellation provenance without embedding bulk triangle vertex arrays in JSON ([ADR 0003](adr/0003-epistemic-separation-and-mesh-boundary.md)).
-- Inferred geometric relations (`parallel_faces`, `perpendicular_faces`, `coaxial_cylinders`, cylindrical hole candidates) kept strictly separate from observed records.
+- Inferred geometric relations (`parallel_faces`, `perpendicular_faces`, `coaxial_faces`, `coplanar_faces`) kept strictly separate from observed records. Feature candidates (e.g. cylindrical holes) are v0.2 ([ADR 0008](adr/0008-move-hole-candidates-to-v0.2.md)).
 - Occurrence-level revision matching across two IR documents (preserving zero mis-inheritance).
 - Experimental minimal contract for geometric propositions and verification reports (`experimental`, non-stable in v0.1).
 
