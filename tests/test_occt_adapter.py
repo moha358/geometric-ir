@@ -237,3 +237,39 @@ def test_read_step_with_shapes(shapes):
     assert set(by_def) == set(doc.observed.definitions)
     for def_id, shape in by_def.items():
         assert shape_fingerprint(shape) == doc.observed.definitions[def_id].fingerprint
+
+
+def test_negative_face_area_is_stored_as_a_magnitude_with_a_warning():
+    """A face whose boundary runs against its orientation has a negative signed area in OCCT.
+    STEP reading repairs a simple planar one, so the face is built here in memory."""
+    from OCP.BRep import BRep_Builder
+    from OCP.BRepBuilderAPI import BRepBuilderAPI_MakePolygon
+    from OCP.Geom import Geom_Plane
+    from OCP.gp import gp_Pln, gp_Pnt
+    from OCP.TopAbs import TopAbs_EDGE, TopAbs_FACE
+    from OCP.TopoDS import TopoDS_Face
+
+    from geometric_ir.adapters.occt import _brep, _indexed, _mass_properties, _unsign_face_areas
+
+    clockwise = BRepBuilderAPI_MakePolygon(gp_Pnt(0, 0, 0), gp_Pnt(0, 10, 0), gp_Pnt(10, 10, 0),
+                                           gp_Pnt(10, 0, 0), True).Wire()
+    face, builder = TopoDS_Face(), BRep_Builder()
+    builder.MakeFace(face, Geom_Plane(gp_Pln()), 1e-7)
+    builder.Add(face, clockwise)
+    mass, brep = _mass_properties(face), _brep(face, _indexed(face, TopAbs_FACE), _indexed(face, TopAbs_EDGE))
+    assert brep.faces[0].area_mm2 == pytest.approx(-100) and mass.area_mm2 == pytest.approx(-100)
+
+    warning = _unsign_face_areas("Sliver", mass, brep)
+    assert brep.faces[0].area_mm2 == pytest.approx(100) and mass.area_mm2 == pytest.approx(100)
+    assert warning.startswith("Sliver: 1 face(s) (f0) had a negative area")
+    assert _unsign_face_areas("Sliver", mass, brep) is None  # nothing left to correct
+
+
+def test_face_areas_are_untouched_when_none_is_negative(shapes):
+    from geometric_ir.adapters.occt import _unsign_face_areas
+
+    doc = read_step(shapes["plate"], None)
+    d = only_definition(doc)
+    before = d.to_dict()
+    assert _unsign_face_areas(d.name, d.mass_properties, d.brep) is None
+    assert d.to_dict() == before and doc.provenance.warnings == []

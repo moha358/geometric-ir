@@ -72,7 +72,7 @@ Each shared STEP product with geometry appears once under `observed.definitions[
     - `face_id`: snapshot-local ID (`"f0"`, `"f1"`, …).
     - `surface_type`: `"plane"` | `"cylinder"` | `"cone"` | `"sphere"` | `"torus"` | `"bspline"` | `"other"`.
     - `orientation`: `"forward"` | `"reversed"` | `"internal"` | `"external"`.
-    - `area_mm2`: exact B-Rep face area reported by the kernel.
+    - `area_mm2`: exact B-Rep face area reported by the kernel, as a magnitude. The kernel's integral is signed: a face whose boundary runs against its orientation comes out negative. The adapter stores its absolute value, raises the definition's `area_mm2` to the sum of face magnitudes, and adds a provenance warning naming the faces.
     - `parameters`: type-specific canonical analytic parameters in the definition frame ( Accounting for face orientation where outward normal matters ):
       - `plane`: `{ "origin_mm": [x, y, z], "normal": [nx, ny, nz] }` (`normal` is the outward face normal, i.e. geometric plane normal flipped when `orientation == "reversed"`).
       - `cylinder`: `{ "axis_origin_mm": [x, y, z], "axis_dir": [dx, dy, dz], "radius_mm": r, "sense": "outward" | "inward" }` (`inward` indicates a concave cylindrical face such as a bore/hole).

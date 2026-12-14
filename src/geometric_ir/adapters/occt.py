@@ -337,6 +337,27 @@ def _brep(shape: TopoDS_Shape, faces: TopTools_IndexedMapOfShape, edges: TopTool
     return BRep(closed, face_records, edge_records)
 
 
+def _unsign_face_areas(name: str, mass: MassProperties, brep: BRep) -> str | None:
+    """Make face areas magnitudes, in place; returns a warning if any face area was negative.
+
+    OCCT's surface integral is signed: a face whose boundary runs against the face's orientation
+    gets a negative area (seen on a sliver B-spline face of a commercial CAD export that STEP
+    reading did not repair). The definition's area is the signed sum over its faces, so it is
+    corrected by twice the negative part: the sum of the magnitudes. The shape fingerprint keeps
+    the kernel's signed total (cad-to-usd-bridge compatibility).
+    """
+    negative = [f for f in brep.faces if f.area_mm2 < 0]
+    if not negative:
+        return None
+    total = sum(-f.area_mm2 for f in negative)
+    for f in negative:
+        f.area_mm2 = -f.area_mm2
+    mass.area_mm2 += 2 * total
+    ids = ", ".join(f.face_id for f in negative[:5]) + (", ..." if len(negative) > 5 else "")
+    return (f"{name}: {len(negative)} face(s) ({ids}) had a negative area ({total:.3g} mm2 in all): "
+            "the boundary runs against the face orientation; stored as magnitudes")
+
+
 def _tessellate(shape: TopoDS_Shape, faces: TopTools_IndexedMapOfShape, area_brep: float,
                 settings: TessellationSettings) -> DiscretisedDefinition:
     """Per-face tessellation provenance. Triangles are counted and measured here, then dropped (ADR 0003)."""
@@ -435,9 +456,13 @@ def read_step_with_shapes(path: str | Path, tessellation: TessellationSettings |
             faces, edges = _indexed(shape, TopAbs_FACE), _indexed(shape, TopAbs_EDGE)
             counts = TopologyCounts(_indexed(shape, TopAbs_SOLID).Extent(), _indexed(shape, TopAbs_SHELL).Extent(),
                                     faces.Extent(), edges.Extent(), _indexed(shape, TopAbs_VERTEX).Extent())
+            name = _name(ref) or "Part"
+            mass, brep = _mass_properties(shape), _brep(shape, faces, edges)
+            warning = _unsign_face_areas(name, mass, brep)
+            if warning:
+                warnings.append(warning)
             definitions[def_id] = PartDefinition(
-                def_id, _name(ref) or "Part", key, _color(colors, ref), _mass_properties(shape), counts,
-                shape_fingerprint(shape), _brep(shape, faces, edges))
+                def_id, name, key, _color(colors, ref), mass, counts, shape_fingerprint(shape), brep)
         return def_by_label[key]
 
     def build(label: TDF_Label, name: str, transform: Matrix4, color, source: str, uuid: str | None) -> Occurrence:
