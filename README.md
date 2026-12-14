@@ -3,7 +3,7 @@
 A lightweight intermediate representation for **correspondence, provenance, and geometric assertions** across CAD B-Rep (STEP / OCCT), OpenUSD, and engineering verification tools.
 [日本語の概要](README.ja.md)
 
-> Status: **v0.1.2 (experimental, released 2026-12-15)** — scope, data-model specifications, and architecture decision records (ADRs 0001–0007) are in place, together with the pure-Python data model, strict JSON reading/writing, schema validation (with a published JSON Schema), and the core-only / adapter environments. It also has an OCCT adapter (STEP → `.ir.json`) and occurrence matching between revisions, whose decisions are identical to cad-to-usd-bridge's on its nine synthetic revision pairs, and which holds rather than guesses when a CAD system reuses a deleted part's label among identical parts ([ADR 0007](docs/adr/0007-unique-names-among-identical-parts.md)). An independent analyser infers face relations (parallel, perpendicular, coplanar, coaxial) from the IR alone, and an experimental numerical checker evaluates propositions into evidence-typed verification reports. Feature candidates, and interval / SMT / formal-proof backends, are not implemented. See [ROADMAP.md](ROADMAP.md) and [known limitations](docs/known-limitations.md).
+> Status: **v0.1.2 (experimental, released 2026-12-15)** — scope, data-model specifications, and architecture decision records (ADRs 0001–0007) are in place, together with the pure-Python data model, strict JSON reading/writing, schema validation (with a published JSON Schema), and the core-only / adapter environments. It also has an OCCT adapter (STEP → `.ir.json`) and occurrence matching between revisions, whose decisions are identical to cad-to-usd-bridge's on its nine synthetic revision pairs, and which holds rather than guesses when a CAD system reuses a deleted part's label among identical parts ([ADR 0007](docs/adr/0007-unique-names-among-identical-parts.md)). An independent analyser infers face relations (parallel, perpendicular, coplanar, coaxial) from the IR alone, and an experimental numerical checker evaluates propositions into evidence-typed verification reports. [cad-to-usd-bridge](https://github.com/moha358/cad-to-usd-bridge) reads and matches through geometric-ir. It writes the IR document next to every USD it produces and links each prim and triangle to it, so a check made on the IR can be traced to USD prims and triangles (`cad2usd locate`, [its ADR 0010](https://github.com/moha358/cad-to-usd-bridge/blob/main/docs/adr/0010-link-usd-to-geometric-ir.md)). Feature candidates, and interval / SMT / formal-proof backends, are not implemented. See [ROADMAP.md](ROADMAP.md) and [known limitations](docs/known-limitations.md).
 
 ## Motivation
 Industrial workflows pass 3D models across fundamentally different representations:
@@ -28,7 +28,7 @@ flowchart LR
     OA --> IR["geometric-ir Core (pure Python / JSON)"]
     IR --> M["Revision Diff & Occurrence Matching"]
     IR --> A["Geometric & Topological Analysis"]
-    IR --> UA["USD Bridge Consumer (cad-to-usd-bridge)"]
+    IR <--> UA["USD Bridge Consumer (cad-to-usd-bridge): prims and triangles carry IR ids"]
     IR --> V["Verification Report Contract (experimental)"]
 ```
 
