@@ -369,6 +369,16 @@ def _tessellate(shape: TopoDS_Shape, faces: TopTools_IndexedMapOfShape, area_bre
 
 def read_step(path: str | Path, tessellation: TessellationSettings | None = TessellationSettings()) -> Document:
     """Read a STEP file into a validated IR document. ``tessellation=None`` skips discretisation."""
+    return read_step_with_shapes(path, tessellation)[0]
+
+
+def read_step_with_shapes(path: str | Path, tessellation: TessellationSettings | None = TessellationSettings()
+                          ) -> tuple[Document, dict[str, TopoDS_Shape]]:
+    """``read_step``, plus the OCCT shape of each part definition, keyed by ``definition_id``.
+
+    For consumers that need the exact geometry alongside the IR (cad-to-usd-bridge meshes it for
+    USD). The shapes are live OCCT objects, are not part of the IR, and are never serialised.
+    """
     path = Path(path)
     if not path.is_file():
         raise StepReadError(f"file not found: {path}")
@@ -471,7 +481,7 @@ def read_step(path: str | Path, tessellation: TessellationSettings | None = Tess
         observed=Observed(root, definitions),
         discretisation=discretisation,
     )
-    return Document.from_dict(result.to_dict())  # validate what was extracted
+    return Document.from_dict(result.to_dict()), def_shapes  # validate what was extracted
 
 
 def main(argv: list[str] | None = None) -> int:

@@ -9,7 +9,8 @@ pytest.importorskip("OCP")
 cq = pytest.importorskip("cadquery")
 
 import geometric_ir as g  # noqa: E402
-from geometric_ir.adapters.occt import TessellationSettings, main, read_step  # noqa: E402
+from geometric_ir.adapters.occt import (  # noqa: E402
+    TessellationSettings, main, read_step, read_step_with_shapes, shape_fingerprint)
 
 ROOT = Path(__file__).resolve().parents[1]
 PAIRS = ROOT / "testdata" / "pairs"
@@ -227,3 +228,12 @@ def test_committed_bracket_observed_is_up_to_date():
     fresh = read_step(step).to_dict()
     for key in ("schema_version", "provenance", "observed", "discretisation"):
         assert _close(fresh[key], committed[key]) == [], f"{key}: re-run `pixi run gen-analysis`"
+
+
+def test_read_step_with_shapes(shapes):
+    """The shapes come keyed by definition_id, and are the shapes the IR summarises."""
+    doc, by_def = read_step_with_shapes(shapes["rig"], None)
+    assert doc.to_dict() == read_step(shapes["rig"], None).to_dict()
+    assert set(by_def) == set(doc.observed.definitions)
+    for def_id, shape in by_def.items():
+        assert shape_fingerprint(shape) == doc.observed.definitions[def_id].fingerprint

@@ -7,7 +7,7 @@
     "source_length_unit": "mm",
     "extractor": {
       "name": "geometric-ir-occt",
-      "version": "0.1.0",
+      "version": "0.1.1",
       "kernel": "OCCT (OCP 7.9.3.1)"
     },
     "warnings": []

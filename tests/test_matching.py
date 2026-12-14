@@ -180,3 +180,31 @@ def test_cli_match(tmp_path):
                               "matched_by_rule": {"root": 1, "unique_name": 1}}
     assert {"status": "removed", "name": "Pin", "old": "occ_2", "new": None,
             "reason": "no candidate in the new revision"} in out["decisions"]
+
+
+def test_match_occurrences_on_trees_with_own_ids():
+    """A consumer that keeps the previous revision as its own records (cad-to-usd-bridge's part map)
+    rebuilds the old tree with its own occ_ids (prim paths) and fingerprints keyed its own way."""
+    from geometric_ir.matching import match_occurrences
+
+    old = doc(part("Bolt", "a", (1,)), part("Bolt", "a", (2,)), part("Cover", "c", (5,)))
+    new = doc(part("Bolt", "a", (2,)), part("Lid", "c", (5,)))
+    paths = {}
+
+    def rebuild(o: g.Occurrence, parent: str) -> g.Occurrence:
+        path = f"{parent}/{o.name}_{o.transform[12]:g}"
+        paths[path] = o.occ_id
+        return g.Occurrence(path, o.name, o.kind, path if o.kind == "part" else None, o.transform, None, "",
+                            o.persistent_id, [rebuild(c, path) for c in o.children])
+
+    old_tree = rebuild(old.observed.root, "")
+    by_id = {o.occ_id: o for o in old.occurrences()}
+    old_fps = {p: old.observed.definitions[by_id[i].definition_id].fingerprint
+               for p, i in paths.items() if by_id[i].kind == "part"}
+    new_fps = {k: d.fingerprint for k, d in new.observed.definitions.items()}
+    got = [(paths.get(x.old, x.old), x.status, x.new, x.rule)
+           for x in match_occurrences(old_tree, new.observed.root, old_fps, new_fps)]
+    want = [(x.old, x.status, x.new, x.rule) for x in match_documents(old, new)]
+    assert got == want
+    assert ("/Root_0/Cover_5" in [x.old for x in match_occurrences(old_tree, new.observed.root, old_fps, new_fps)
+                                  if x.rule == "renamed"])

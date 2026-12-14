@@ -19,7 +19,7 @@ Milestones are defined by completion criteria, not dates. Scope and non-goals: [
 5. CI passes on supported platforms (`linux-64`, `linux-aarch64`, `osx-arm64`) using synthetic, self-made test assets.
 
 ## Next: v0.2 — Downstream bridge migration and richer relation extraction
-- Migrate `cad-to-usd-bridge` to consume `geometric-ir` for STEP ingestion, provenance reporting, and occurrence matching without any regression in edit-retention metrics ([ADR 0004](docs/adr/0004-staged-integration-with-cad-to-usd-bridge.md)).
+- Migrate `cad-to-usd-bridge` to consume `geometric-ir` for STEP ingestion, provenance reporting, and occurrence matching without any regression in edit-retention metrics ([ADR 0004](docs/adr/0004-staged-integration-with-cad-to-usd-bridge.md)). In progress: v0.1.1 adds `match_occurrences` and `read_step_with_shapes` for it. On cad-to-usd-bridge's integration branch, tests and evaluation are unchanged, and decisions, part maps and USD output are identical on all nine pairs.
 - Evaluate real-CAD exported STEP revision pairs (with and without AP242 persistent UUIDs).
 - Expand inferred B-Rep feature candidates (cylindrical holes, countersinks, planar mating faces) and graph export helpers.
 

@@ -2709,8 +2709,8 @@ packages:
   timestamp: 1794968138455
 - pypi: ./
   name: geometric-ir
-  version: 0.1.0
-  sha256: 93c94c20e8b6a46797da495b40bee80d5e92c756603572377881abf20382d600
+  version: 0.1.1
+  sha256: 97179a83a14c67d9b61e00bd2b8f7f9dc0b5181fa9378124ca0f85e91f3634a4
   requires_python: '>=3.12'
 - conda: https://conda.anaconda.org/conda-forge/linux-64/gl2ps-1.4.2-h36e74d4_2.conda
   sha256: e28a214c71590a09f75f1aaccf5795bbcfb99b00c2d6ef55d34320b4f47485bd

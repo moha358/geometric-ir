@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "geometric-ir"
-version = "0.1.0"
+version = "0.1.1"
 description = "Correspondence, provenance and geometric assertions across CAD B-Rep (STEP / OCCT), OpenUSD and verification tools"
 readme = "README.md"
 license = "Apache-2.0"

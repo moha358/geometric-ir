@@ -133,6 +133,8 @@ Implemented in `geometric_ir.matching` (`geometric-ir match OLD NEW`). The two r
 
 **Parity.** On the nine synthetic revision pairs of cad-to-usd-bridge, every decision (status, rule, changes, and which occurrence is matched to which) is identical to cad-to-usd-bridge's, and the edit-retention metrics computed from the decisions equal its published results: 0 mis-inherited, 46/47 maintained, 13/13 with explicit IDs, 8 held (7 correct, 1 over-hold) ([testdata](../../testdata/README.md)).
 
+**Consumers that keep their own records.** `match_occurrences(old_root, new_root, old_fingerprints, new_fingerprints)` runs the same matching on two occurrence trees, with each part's fingerprint looked up by its `definition_id`. `match_documents` is this function applied to two documents. cad-to-usd-bridge rebuilds its previous import from its part map, using prim paths as `occ_id`. It reads the new revision with `geometric_ir.adapters.occt.read_step_with_shapes`, which returns the document together with each definition's OCCT shape, for meshing. The shapes are not part of the IR and are never serialised.
+
 ## 8. Validation
 `geometric_ir.validate` implements this specification ([ADR 0005](../adr/0005-schema-validation.md)); the structural part is also published as JSON Schema in `src/geometric_ir/schema/ir-0.1.schema.json`. A synthetic example document is in [`examples/fixture.ir.json`](../../examples/fixture.ir.json).
 

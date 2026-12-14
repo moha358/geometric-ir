@@ -18,6 +18,7 @@ The two roots are always matched to each other (rule ``root``, no changes report
 from __future__ import annotations
 
 from collections import Counter
+from collections.abc import Mapping
 from dataclasses import dataclass, field
 from typing import Any
 
@@ -169,15 +170,30 @@ def _match_siblings(old: list[_Signals], new: list[_Signals]):
     return pairs, unmatched
 
 
-def _signals(doc: Document, occ: Occurrence) -> _Signals:
+def _signals(fingerprints: Mapping[str, str], occ: Occurrence) -> _Signals:
     if occ.kind == "part" and occ.definition_id is not None:
-        return _Signals(occ, doc.observed.definitions[occ.definition_id].fingerprint)
+        return _Signals(occ, fingerprints[occ.definition_id])
     return _Signals(occ, ASSEMBLY_FINGERPRINT)
 
 
 def match_documents(old: Document, new: Document) -> list[Decision]:
     """Match every occurrence of ``old`` against ``new``. Each occurrence of either document
     appears in exactly one decision."""
+    return match_occurrences(
+        old.observed.root, new.observed.root,
+        {k: d.fingerprint for k, d in old.observed.definitions.items()},
+        {k: d.fingerprint for k, d in new.observed.definitions.items()},
+    )
+
+
+def match_occurrences(old_root: Occurrence, new_root: Occurrence, old_fingerprints: Mapping[str, str],
+                      new_fingerprints: Mapping[str, str]) -> list[Decision]:
+    """``match_documents`` on two occurrence trees, for a consumer that keeps the previous revision
+    in its own form (cad-to-usd-bridge's part map) rather than as a whole IR document.
+
+    ``*_fingerprints`` map each part's ``definition_id`` to its shape fingerprint. ``occ_id`` values
+    must be unique within each tree; decisions refer to occurrences by them.
+    """
     decisions: list[Decision] = []
 
     def added(occ: Occurrence) -> None:
@@ -185,8 +201,8 @@ def match_documents(old: Document, new: Document) -> list[Decision]:
             decisions.append(Decision("added", o.name, new=o.occ_id))
 
     def visit(o_parent: Occurrence, n_parent: Occurrence) -> None:
-        olds = [_signals(old, c) for c in o_parent.children]
-        news = [_signals(new, c) for c in n_parent.children]
+        olds = [_signals(old_fingerprints, c) for c in o_parent.children]
+        news = [_signals(new_fingerprints, c) for c in n_parent.children]
         pairs, unmatched = _match_siblings(olds, news)
         for o, n, rule in pairs:
             decisions.append(Decision("matched", n.name, o.occ.occ_id, n.occ.occ_id, rule, _changes(o, n)))
@@ -201,9 +217,8 @@ def match_documents(old: Document, new: Document) -> list[Decision]:
             if id(c) not in matched_new:
                 added(c)
 
-    o_root, n_root = old.observed.root, new.observed.root
-    decisions.append(Decision("matched", n_root.name, o_root.occ_id, n_root.occ_id, "root"))
-    visit(o_root, n_root)
+    decisions.append(Decision("matched", new_root.name, old_root.occ_id, new_root.occ_id, "root"))
+    visit(old_root, new_root)
     return decisions
 
 
