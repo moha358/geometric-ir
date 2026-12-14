@@ -51,10 +51,10 @@ from OCP.TopAbs import (
     TopAbs_SOLID,
     TopAbs_VERTEX,
 )
-from OCP.TopExp import TopExp
+from OCP.TopExp import TopExp, TopExp_Explorer
 from OCP.TopLoc import TopLoc_Location
 from OCP.TopoDS import TopoDS, TopoDS_Shape
-from OCP.TopTools import TopTools_IndexedDataMapOfShapeListOfShape, TopTools_IndexedMapOfShape
+from OCP.TopTools import TopTools_IndexedMapOfShape
 from OCP.XCAFDoc import XCAFDoc_ColorType, XCAFDoc_DocumentTool
 
 from .. import __version__
@@ -301,20 +301,27 @@ def _face_record(face, face_id: str) -> FaceRecord:
 def _brep(shape: TopoDS_Shape, faces: TopTools_IndexedMapOfShape, edges: TopTools_IndexedMapOfShape) -> BRep:
     face_records = [_face_record(TopoDS.Face(faces.FindKey(i)), f"f{i - 1}") for i in range(1, faces.Extent() + 1)]
 
-    ancestors = TopTools_IndexedDataMapOfShapeListOfShape()
-    TopExp.MapShapesAndAncestors_s(shape, TopAbs_EDGE, TopAbs_FACE, ancestors)
+    # Edge -> adjacent faces, and seam edges (used twice by the same face), from one walk over each
+    # face's edges. Not through TopExp::MapShapesAndAncestors + BRep_Tool::IsClosed: iterating the
+    # ancestor lists from Python costs ~1 ms per edge, and IsClosed scans every edge of a planar face
+    # on each call, which is quadratic on a face with many holes (docs/performance.md).
+    adjacent_faces: dict[int, set[int]] = {}
+    seams: set[int] = set()
+    for i in range(1, faces.Extent() + 1):
+        uses: dict[int, int] = {}
+        exp = TopExp_Explorer(faces.FindKey(i), TopAbs_EDGE)
+        while exp.More():
+            k = edges.FindIndex(exp.Current())
+            if k:
+                uses[k] = uses.get(k, 0) + 1
+                adjacent_faces.setdefault(k, set()).add(i)
+            exp.Next()
+        seams.update(k for k, n in uses.items() if n > 1)
     edge_records = []
     for i in range(1, edges.Extent() + 1):
         edge = TopoDS.Edge(edges.FindKey(i))
-        adjacent: list[int] = []
-        seam = False
-        if ancestors.Contains(edge):
-            for f in ancestors.FindFromKey(edge):
-                k = faces.FindIndex(f)
-                if k and k not in adjacent:
-                    adjacent.append(k)
-                if k and BRep_Tool.IsClosed_s(edge, TopoDS.Face(f)):
-                    seam = True
+        adjacent = adjacent_faces.get(i, set())
+        seam = i in seams
         if BRep_Tool.Degenerated_s(edge):
             curve, length = "other", 0.0
         else:
