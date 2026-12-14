@@ -88,6 +88,40 @@ def test_unique_name_needs_shape_or_place_unchanged():
                                                           ("Cover@0", "ambiguous", None, None)]
 
 
+def test_reused_label_among_identical_parts_is_not_matched():
+    """FreeCAD numbers duplicate labels and continues from the highest suffix in use: deleting the
+    last bolt and adding one elsewhere gives the new bolt the deleted bolt's label (ADR 0007)."""
+    old = doc(part("Bolt", "b", (15,)), part("Bolt001", "b", (40,)), part("Bolt002", "b", (80,)),
+              part("Bolt003", "b", (105,)))
+    new = doc(part("Bolt", "b", (15,)), part("Bolt001", "b", (40,)), part("Bolt002", "b", (80,)),
+              part("Bolt003", "b", (60,)))
+    got = by_name(old, new)
+    assert ("Bolt003@105", "matched", "Bolt003@60", "unique_name") not in got
+    assert ("Bolt003@105", "ambiguous", None, None) in got and (None, "added", "Bolt003@60", None) in got
+
+
+def test_moved_member_of_identical_parts_is_held_even_with_a_unique_name():
+    """The other side of ADR 0007: a bolt that really moved is held, not matched. Holding is the
+    measured cost (over-hold), mis-inheritance is not acceptable."""
+    old = doc(part("Bolt", "b", (15,)), part("Bolt001", "b", (40,)))
+    new = doc(part("Bolt", "b", (15,)), part("Bolt001", "b", (55,)))
+    assert ("Bolt001@40", "ambiguous", None, None) in by_name(old, new)
+
+
+def test_identical_parts_with_unique_names_still_match_in_place():
+    """Shape changed in place, renamed in place, or untouched: placement is the evidence."""
+    old = doc(part("Bolt", "b", (15,)), part("Bolt001", "b", (40,)))
+    new = doc(part("Bolt", "b", (15,)), part("Bolt001", "c", (40,)))
+    assert ("Bolt001@40", "matched", "Bolt001@40", "unique_name") in by_name(old, new)
+
+
+def test_a_part_with_its_own_shape_may_move_under_a_unique_name():
+    """Only identical siblings make a name weak: a unique shape that moves is still matched."""
+    old = doc(part("Shaft", "e", (0,)), part("Bolt", "b", (1,)), part("Bolt001", "b", (2,)))
+    new = doc(part("Shaft", "e", (9,)), part("Bolt", "b", (1,)), part("Bolt001", "b", (2,)))
+    assert ("Shaft@0", "matched", "Shaft@9", "unique_name") in by_name(old, new)
+
+
 def test_unique_name_requires_the_name_to_be_unique_on_both_sides():
     old = doc(part("Pin", "a", (0,)))
     new = doc(part("Pin", "b", (0,)), part("Pin", "c", (9,)))

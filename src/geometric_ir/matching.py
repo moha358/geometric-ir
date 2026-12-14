@@ -6,7 +6,10 @@ The rules and their order are cad-to-usd-bridge's (matching.py), applied per mat
                  occurrence whose UUID is gone is REMOVED (no fallback to weaker signals).
 2. exact         same kind, name, shape fingerprint and local placement; unique both ways.
 3. unique_name   the name occurs once among the old siblings and once among the new siblings,
-                 and at least one of fingerprint / placement is unchanged.
+                 and at least one of fingerprint / placement is unchanged. Among identical parts
+                 (a fingerprint shared by two or more part siblings, on either side) the placement
+                 must be unchanged: CAD systems number duplicate labels (Bolt, Bolt001, ...) and may
+                 give a new part a deleted part's label (ADR 0007).
 4. renamed       parts only: same fingerprint and placement, unique both ways, and neither name
                  survives on the other side.
 
@@ -134,9 +137,12 @@ def _match_siblings(old: list[_Signals], new: list[_Signals]):
         if len(cands) == 1 and sum(exact(x, cands[0]) for x in rem_old) == 1:
             take(o, cands[0], "exact")
 
-    # 3. name unique on both sides (over the full sibling sets), plus shape or placement unchanged
+    # 3. name unique on both sides (over the full sibling sets), plus shape or placement unchanged;
+    #    among identical parts a unique name is not enough without the same placement (ADR 0007)
     old_names = Counter(o.name for o in old)
     new_names = Counter(n.name for n in new)
+    old_shapes = Counter(o.fingerprint for o in old if o.kind == "part")
+    new_shapes = Counter(n.fingerprint for n in new if n.kind == "part")
     for o in list(rem_old):
         if old_names[o.name] != 1 or new_names[o.name] != 1:
             continue
@@ -144,7 +150,8 @@ def _match_siblings(old: list[_Signals], new: list[_Signals]):
         if len(cands) != 1:
             continue
         n = cands[0]
-        if o.fingerprint == n.fingerprint or same_place(o.transform, n.transform):
+        among_identical = o.kind == "part" and (old_shapes[o.fingerprint] > 1 or new_shapes[n.fingerprint] > 1)
+        if same_place(o.transform, n.transform) or (o.fingerprint == n.fingerprint and not among_identical):
             take(o, n, "unique_name")
 
     # 4. renamed part: same shape and placement, unique both ways, names do not survive

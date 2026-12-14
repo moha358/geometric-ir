@@ -6,5 +6,5 @@
 | [known-limitations.md](known-limitations.md) | Current status, topological naming boundaries, floating-point trust boundaries |
 | [design/](design/README.md) | v0.1 IR data model, provenance rules, and minimal verification contract |
 | [research/existing-representations.md](research/existing-representations.md) | How `geometric-ir` relates to STEP AP242, OCCT XDE, OpenUSD, and B-Rep ML datasets |
-| [adr/](adr/README.md) | Architecture Decision Records (0001–0006) |
+| [adr/](adr/README.md) | Architecture Decision Records (0001–0007) |
 | [../ROADMAP.md](../ROADMAP.md) | Milestones and completion criteria |

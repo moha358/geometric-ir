@@ -31,7 +31,7 @@ from .model import (
 )
 from .validate import SCHEMA_VERSION, ValidationError, ValidationIssue, check, validate, validate_report
 
-__version__ = "0.1.1"
+__version__ = "0.1.2"
 
 
 def json_schema_path():

@@ -20,7 +20,7 @@ Milestones are defined by completion criteria, not dates. Scope and non-goals: [
 
 ## Next: v0.2 — Downstream bridge migration and richer relation extraction
 - **Done (2026-12-15):** `cad-to-usd-bridge` uses `geometric-ir` (pinned to `v0.1.1`) for STEP ingestion, provenance reporting, and occurrence matching. Its tests and edit-retention evaluation are unchanged, and on all nine synthetic pairs its decisions, part maps, and USD output are identical to before ([ADR 0004](docs/adr/0004-staged-integration-with-cad-to-usd-bridge.md); cad-to-usd-bridge [ADR 0008](https://github.com/moha358/cad-to-usd-bridge/blob/main/docs/adr/0008-read-and-match-through-geometric-ir.md), merged in [#1](https://github.com/moha358/cad-to-usd-bridge/pull/1)). geometric-ir v0.1.1 added `match_occurrences` and `read_step_with_shapes` for it.
-- Evaluate real-CAD exported STEP revision pairs (with and without AP242 persistent UUIDs).
+- Evaluate real-CAD exported STEP revision pairs (with and without AP242 persistent UUIDs). Started with FreeCAD 26.3: six revision pairs, generated in cad-to-usd-bridge and evaluated in its CI. They showed that a CAD system can reuse a deleted part's label among identical parts, which matching rule 3 now holds instead of matching ([ADR 0007](docs/adr/0007-unique-names-among-identical-parts.md), v0.1.2). FreeCAD writes no AP242 occurrence UUIDs. Pairs from commercial CAD systems are still missing.
 - Expand inferred B-Rep feature candidates (cylindrical holes, countersinks, planar mating faces) and graph export helpers.
 
 ## Later
