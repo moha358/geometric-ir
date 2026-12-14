@@ -2,12 +2,12 @@
   "schema_version": "0.1",
   "provenance": {
     "source_file": "bracket.step",
-    "source_sha256": "750daa5ee6181ba702cc8f233fc4cc1708bec128d6a119b53a136961c881cc56",
+    "source_sha256": "4fe9b7b520f4a77528103da6665cb76346e5bf37afc6088b3a9ec96f6db5b3ea",
     "source_format": "STEP",
     "source_length_unit": "mm",
     "extractor": {
       "name": "geometric-ir-occt",
-      "version": "0.1.0.dev0",
+      "version": "0.1.0",
       "kernel": "OCCT (OCP 7.9.3.1)"
     },
     "warnings": []
