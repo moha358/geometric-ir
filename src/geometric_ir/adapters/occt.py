@@ -38,7 +38,7 @@ from OCP.StepRepr import StepRepr_NextAssemblyUsageOccurrence
 from OCP.TColStd import TColStd_SequenceOfAsciiString
 from OCP.TCollection import TCollection_AsciiString, TCollection_ExtendedString
 from OCP.TDataStd import TDataStd_Name
-from OCP.TDF import TDF_Label, TDF_LabelSequence, TDF_Tool
+from OCP.TDF import TDF_AttributeIterator, TDF_Label, TDF_LabelSequence, TDF_Tool
 from OCP.TDocStd import TDocStd_Document
 from OCP.TopAbs import (
     TopAbs_EDGE,
@@ -111,8 +111,15 @@ def _entry(label: TDF_Label) -> str:
 
 
 def _name(label: TDF_Label) -> str:
-    attr = TDataStd_Name()
-    return attr.Get().ToExtString() if label.FindAttribute(TDataStd_Name.GetID_s(), attr) else ""
+    """The label's name, or "". Not through TDF_Label::FindAttribute: its Python binding crashes the
+    process when the label has no such attribute (OCP 7.9.3)."""
+    it = TDF_AttributeIterator(label)
+    while it.More():
+        attr = it.Value()
+        if isinstance(attr, TDataStd_Name):
+            return attr.Get().ToExtString()
+        it.Next()
+    return ""
 
 
 def _color(color_tool, label: TDF_Label) -> tuple[float, float, float] | None:

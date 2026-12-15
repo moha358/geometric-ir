@@ -273,3 +273,17 @@ def test_face_areas_are_untouched_when_none_is_negative(shapes):
     before = d.to_dict()
     assert _unsign_face_areas(d.name, d.mass_properties, d.brep) is None
     assert d.to_dict() == before and doc.provenance.warnings == []
+
+
+def test_label_without_a_name_is_read_as_empty():
+    """TDF_Label::FindAttribute crashes the process here (OCP 7.9.3), so a regression ends the test run."""
+    from OCP.TCollection import TCollection_ExtendedString
+    from OCP.TDataStd import TDataStd_Name
+    from OCP.TDocStd import TDocStd_Document
+
+    from geometric_ir.adapters.occt import _name
+
+    doc = TDocStd_Document(TCollection_ExtendedString("XmlOcaf"))
+    named, unnamed = doc.Main().NewChild(), doc.Main().NewChild()
+    TDataStd_Name.Set_s(named, TCollection_ExtendedString("Bolt"))
+    assert (_name(named), _name(unnamed)) == ("Bolt", "")
