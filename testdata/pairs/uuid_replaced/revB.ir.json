@@ -1,5 +1,5 @@
 {
-  "schema_version": "0.1",
+  "schema_version": "0.2",
   "provenance": {
     "source_file": "revB.step",
     "source_sha256": "364cbac9a2663b63f6844919039385f055b81c9025ebf8ac34eebbe3c6a6038b",
@@ -17,6 +17,7 @@
       "occ_id": "occ_0",
       "name": "Device",
       "kind": "assembly",
+      "origin": "component",
       "definition_id": null,
       "transform": [
         1,
@@ -44,6 +45,7 @@
           "occ_id": "occ_1",
           "name": "Base",
           "kind": "part",
+          "origin": "component",
           "definition_id": "def_0",
           "transform": [
             1.0,
@@ -75,6 +77,7 @@
           "occ_id": "occ_2",
           "name": "Sensor",
           "kind": "part",
+          "origin": "component",
           "definition_id": "def_1",
           "transform": [
             1.0,

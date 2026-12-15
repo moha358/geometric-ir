@@ -1,9 +1,9 @@
-"""Schema validation of `.ir.json` documents (schema_version "0.1"), standard library only.
+"""Schema validation of `.ir.json` documents (schema_version "0.2", and "0.1"), standard library only.
 
 Two layers, both run by :func:`validate` (ADR 0005):
 
 * **Structure** — types, required fields, enums, ranges, and no unknown fields. The same
-  structure is published as a JSON Schema (``geometric_ir/schema/ir-0.1.schema.json``) and the
+  structure is published as a JSON Schema (``geometric_ir/schema/ir-0.2.schema.json``) and the
   test suite checks that both accept and reject the same documents.
 * **Consistency** — rules JSON Schema cannot express: unique IDs, references between sections,
   unit-length direction vectors, and counts that must agree with the lists they summarise.
@@ -19,7 +19,9 @@ from collections.abc import Callable
 from dataclasses import dataclass
 from typing import Any
 
-SCHEMA_VERSION = "0.1"
+SCHEMA_VERSION = "0.2"
+#: Versions that can be read. "0.1" has no ``origin`` on occurrences (ADR 0009).
+SUPPORTED_SCHEMA_VERSIONS = ("0.1", SCHEMA_VERSION)
 
 #: Allowed deviation of a direction vector's length from 1.
 UNIT_VECTOR_TOLERANCE = 1e-9
@@ -36,6 +38,7 @@ SURFACE_PARAMETERS: dict[str, tuple[str, ...]] = {
 ORIENTATIONS = ("forward", "reversed", "internal", "external")
 CURVE_TYPES = ("line", "circle", "ellipse", "bspline", "other")
 OCCURRENCE_KINDS = ("assembly", "part")
+OCCURRENCE_ORIGINS = ("component", "assembly_geometry")
 RELATION_KINDS = ("parallel_faces", "perpendicular_faces", "coaxial_faces", "coplanar_faces")
 #: Evidence tiers of the verification contract (docs/design/verification-contract.md §3), strongest first.
 EVIDENCE_KINDS = ("proven", "bounded", "numerically_verified", "simulated", "estimated")
@@ -126,6 +129,7 @@ Checker = Callable[[Any, str], Any]
 class _Validator:
     def __init__(self) -> None:
         self.issues: list[ValidationIssue] = []
+        self.version: Any = SCHEMA_VERSION
 
     def err(self, path: str, message: str) -> None:
         self.issues.append(ValidationIssue(path, message))
@@ -230,6 +234,8 @@ class _Validator:
     # -- document ---------------------------------------------------------------------------
 
     def document(self, d: Any) -> None:
+        if isinstance(d, dict):
+            self.version = d.get("schema_version")
         fields: dict[str, Checker] = {
             "schema_version": self.schema_version,
             "provenance": self.provenance,
@@ -250,8 +256,9 @@ class _Validator:
             self.array(d["assertions"], "/assertions", lambda x, q: self.proposition(x, q, faces, ids))
 
     def schema_version(self, v: Any, p: str) -> None:
-        if v != SCHEMA_VERSION:
-            self.err(p, f"unsupported schema_version {v!r} (this reader supports {SCHEMA_VERSION!r})")
+        if v not in SUPPORTED_SCHEMA_VERSIONS:
+            self.err(p, f"unsupported schema_version {v!r} (this reader supports "
+                        f"{', '.join(map(repr, SUPPORTED_SCHEMA_VERSIONS))})")
 
     def provenance(self, v: Any, p: str) -> None:
         def source_file(x: Any, q: str) -> None:
@@ -305,7 +312,7 @@ class _Validator:
                     self.err(q, f"duplicate occ_id {x!r}")
                 seen.add(x)
 
-        ok = self.obj(v, p, {
+        fields: dict[str, Checker] = {
             "occ_id": occ_id,
             "name": lambda x, q: self.string(x, q),
             "kind": lambda x, q: self.string(x, q, enum=OCCURRENCE_KINDS),
@@ -318,9 +325,16 @@ class _Validator:
                 "value": lambda y, r: self.string(y, r, min_length=1),
             })),
             "children": lambda x, q: None,  # walked below, with the shared ID sets
-        })
-        if not ok:
+        }
+        if self.version != "0.1":
+            fields["origin"] = lambda x, q: self.string(x, q, enum=OCCURRENCE_ORIGINS)
+        if not self.obj(v, p, fields):
             return
+        if v.get("origin") == "assembly_geometry":
+            if v.get("kind") == "assembly":
+                self.err(_pointer(p, "origin"), "only a part can be an assembly's own geometry")
+            if v.get("persistent_id") is not None:
+                self.err(_pointer(p, "persistent_id"), "an assembly's own geometry has no occurrence identifier")
         kind, def_id, children = v.get("kind"), v.get("definition_id"), v.get("children")
         if kind == "part":
             if def_id is None and "definition_id" in v:

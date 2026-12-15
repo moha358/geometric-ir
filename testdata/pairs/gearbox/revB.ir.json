@@ -1,5 +1,5 @@
 {
-  "schema_version": "0.1",
+  "schema_version": "0.2",
   "provenance": {
     "source_file": "revB.step",
     "source_sha256": "8e916b29337a3d04f3ec0d3bf0dc9a0049a433dec5ef11a8e29717509aa01ebe",
@@ -17,6 +17,7 @@
       "occ_id": "occ_0",
       "name": "Gearbox",
       "kind": "assembly",
+      "origin": "component",
       "definition_id": null,
       "transform": [
         1,
@@ -44,6 +45,7 @@
           "occ_id": "occ_1",
           "name": "Housing",
           "kind": "part",
+          "origin": "component",
           "definition_id": "def_0",
           "transform": [
             1.0,
@@ -72,6 +74,7 @@
           "occ_id": "occ_2",
           "name": "Shaft_Main",
           "kind": "part",
+          "origin": "component",
           "definition_id": "def_1",
           "transform": [
             1.0,
@@ -100,6 +103,7 @@
           "occ_id": "occ_3",
           "name": "Bearing",
           "kind": "part",
+          "origin": "component",
           "definition_id": "def_2",
           "transform": [
             1.0,
@@ -128,6 +132,7 @@
           "occ_id": "occ_4",
           "name": "Bearing",
           "kind": "part",
+          "origin": "component",
           "definition_id": "def_3",
           "transform": [
             1.0,
@@ -156,6 +161,7 @@
           "occ_id": "occ_5",
           "name": "Bolt",
           "kind": "part",
+          "origin": "component",
           "definition_id": "def_4",
           "transform": [
             1.0,
@@ -184,6 +190,7 @@
           "occ_id": "occ_6",
           "name": "Bolt",
           "kind": "part",
+          "origin": "component",
           "definition_id": "def_5",
           "transform": [
             1.0,
@@ -212,6 +219,7 @@
           "occ_id": "occ_7",
           "name": "Bolt",
           "kind": "part",
+          "origin": "component",
           "definition_id": "def_6",
           "transform": [
             1.0,
@@ -240,6 +248,7 @@
           "occ_id": "occ_8",
           "name": "Washer",
           "kind": "part",
+          "origin": "component",
           "definition_id": "def_7",
           "transform": [
             1.0,

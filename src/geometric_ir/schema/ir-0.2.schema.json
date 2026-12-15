@@ -1,0 +1,940 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/moha358/geometric-ir/schema/ir-0.2.schema.json",
+  "title": "geometric-ir document, schema_version 0.2",
+  "description": "Structure only. Consistency rules (unique IDs, references, unit vectors, counts) are checked by geometric_ir.validate; see docs/design/data-model.md section 8. inferred.features items are not defined in v0.1.",
+  "type": "object",
+  "properties": {
+    "schema_version": {
+      "const": "0.2"
+    },
+    "provenance": {
+      "$ref": "#/$defs/provenance"
+    },
+    "observed": {
+      "$ref": "#/$defs/observed"
+    },
+    "discretisation": {
+      "$ref": "#/$defs/discretisation"
+    },
+    "inferred": {
+      "type": "object",
+      "properties": {
+        "relations": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/relation"
+          }
+        },
+        "features": {
+          "type": "array",
+          "items": {
+            "type": "object"
+          }
+        }
+      },
+      "required": [],
+      "additionalProperties": false
+    },
+    "assertions": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/proposition"
+      }
+    }
+  },
+  "required": [
+    "schema_version",
+    "provenance",
+    "observed"
+  ],
+  "additionalProperties": false,
+  "$defs": {
+    "vec3": {
+      "type": "array",
+      "items": {
+        "type": "number"
+      },
+      "minItems": 3,
+      "maxItems": 3
+    },
+    "color": {
+      "oneOf": [
+        {
+          "type": "null"
+        },
+        {
+          "type": "array",
+          "items": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1
+          },
+          "minItems": 3,
+          "maxItems": 3
+        }
+      ]
+    },
+    "provenance": {
+      "type": "object",
+      "properties": {
+        "source_file": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "^[^/\\\\]+$"
+        },
+        "source_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "source_format": {
+          "type": "string",
+          "minLength": 1
+        },
+        "source_length_unit": {
+          "type": "string",
+          "minLength": 1
+        },
+        "extractor": {
+          "type": "object",
+          "properties": {
+            "name": {
+              "type": "string",
+              "minLength": 1
+            },
+            "version": {
+              "type": "string",
+              "minLength": 1
+            },
+            "kernel": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "required": [
+            "name",
+            "version"
+          ],
+          "additionalProperties": false
+        },
+        "warnings": {
+          "type": "array",
+          "items": {
+            "type": [
+              "string",
+              "object"
+            ]
+          }
+        }
+      },
+      "required": [
+        "source_file",
+        "source_sha256",
+        "source_format",
+        "source_length_unit",
+        "extractor",
+        "warnings"
+      ],
+      "additionalProperties": false
+    },
+    "occurrence": {
+      "type": "object",
+      "properties": {
+        "occ_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "name": {
+          "type": "string"
+        },
+        "kind": {
+          "enum": [
+            "assembly",
+            "part"
+          ]
+        },
+        "origin": {
+          "enum": [
+            "component",
+            "assembly_geometry"
+          ]
+        },
+        "definition_id": {
+          "oneOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "string",
+              "minLength": 1
+            }
+          ]
+        },
+        "transform": {
+          "type": "array",
+          "items": {
+            "type": "number"
+          },
+          "minItems": 16,
+          "maxItems": 16
+        },
+        "color": {
+          "$ref": "#/$defs/color"
+        },
+        "source_label": {
+          "type": "string"
+        },
+        "persistent_id": {
+          "oneOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "object",
+              "properties": {
+                "scheme": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "value": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "required": [
+                "scheme",
+                "value"
+              ],
+              "additionalProperties": false
+            }
+          ]
+        },
+        "children": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/occurrence"
+          }
+        }
+      },
+      "required": [
+        "occ_id",
+        "name",
+        "kind",
+        "origin",
+        "definition_id",
+        "transform",
+        "color",
+        "source_label",
+        "persistent_id",
+        "children"
+      ],
+      "additionalProperties": false
+    },
+    "definition": {
+      "type": "object",
+      "properties": {
+        "def_id": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "source_label": {
+          "type": "string"
+        },
+        "color": {
+          "$ref": "#/$defs/color"
+        },
+        "mass_properties": {
+          "type": "object",
+          "properties": {
+            "volume_mm3": {
+              "type": "number"
+            },
+            "area_mm2": {
+              "type": "number",
+              "minimum": 0
+            },
+            "center_of_mass_mm": {
+              "$ref": "#/$defs/vec3"
+            },
+            "bbox_min_mm": {
+              "$ref": "#/$defs/vec3"
+            },
+            "bbox_max_mm": {
+              "$ref": "#/$defs/vec3"
+            }
+          },
+          "required": [
+            "volume_mm3",
+            "area_mm2",
+            "center_of_mass_mm",
+            "bbox_min_mm",
+            "bbox_max_mm"
+          ],
+          "additionalProperties": false
+        },
+        "topology_counts": {
+          "type": "object",
+          "properties": {
+            "solids": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "shells": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "faces": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "edges": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "vertices": {
+              "type": "integer",
+              "minimum": 0
+            }
+          },
+          "required": [
+            "solids",
+            "shells",
+            "faces",
+            "edges",
+            "vertices"
+          ],
+          "additionalProperties": false
+        },
+        "fingerprint": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{16}$"
+        },
+        "brep": {
+          "type": "object",
+          "properties": {
+            "is_closed_solid": {
+              "type": "boolean"
+            },
+            "faces": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/face"
+              }
+            },
+            "edges": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/edge"
+              }
+            }
+          },
+          "required": [
+            "is_closed_solid",
+            "faces",
+            "edges"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "def_id",
+        "name",
+        "source_label",
+        "color",
+        "mass_properties",
+        "topology_counts",
+        "fingerprint",
+        "brep"
+      ],
+      "additionalProperties": false
+    },
+    "face": {
+      "type": "object",
+      "properties": {
+        "face_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "surface_type": {
+          "enum": [
+            "plane",
+            "cylinder",
+            "cone",
+            "sphere",
+            "torus",
+            "bspline",
+            "other"
+          ]
+        },
+        "orientation": {
+          "enum": [
+            "forward",
+            "reversed",
+            "internal",
+            "external"
+          ]
+        },
+        "area_mm2": {
+          "type": "number",
+          "minimum": 0
+        },
+        "parameters": {
+          "type": "object"
+        }
+      },
+      "required": [
+        "face_id",
+        "surface_type",
+        "orientation",
+        "area_mm2",
+        "parameters"
+      ],
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "surface_type": {
+                "const": "plane"
+              }
+            },
+            "required": [
+              "surface_type"
+            ]
+          },
+          "then": {
+            "properties": {
+              "parameters": {
+                "type": "object",
+                "properties": {
+                  "origin_mm": {
+                    "$ref": "#/$defs/vec3"
+                  },
+                  "normal": {
+                    "$ref": "#/$defs/vec3"
+                  }
+                },
+                "required": [
+                  "origin_mm",
+                  "normal"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "surface_type": {
+                "const": "cylinder"
+              }
+            },
+            "required": [
+              "surface_type"
+            ]
+          },
+          "then": {
+            "properties": {
+              "parameters": {
+                "type": "object",
+                "properties": {
+                  "axis_origin_mm": {
+                    "$ref": "#/$defs/vec3"
+                  },
+                  "axis_dir": {
+                    "$ref": "#/$defs/vec3"
+                  },
+                  "radius_mm": {
+                    "type": "number",
+                    "exclusiveMinimum": 0
+                  },
+                  "sense": {
+                    "enum": [
+                      "outward",
+                      "inward"
+                    ]
+                  }
+                },
+                "required": [
+                  "axis_origin_mm",
+                  "axis_dir",
+                  "radius_mm",
+                  "sense"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "surface_type": {
+                "const": "cone"
+              }
+            },
+            "required": [
+              "surface_type"
+            ]
+          },
+          "then": {
+            "properties": {
+              "parameters": {
+                "type": "object",
+                "properties": {
+                  "apex_mm": {
+                    "$ref": "#/$defs/vec3"
+                  },
+                  "axis_dir": {
+                    "$ref": "#/$defs/vec3"
+                  },
+                  "semi_angle_rad": {
+                    "type": "number",
+                    "exclusiveMinimum": 0,
+                    "exclusiveMaximum": 1.5707963267948966
+                  }
+                },
+                "required": [
+                  "apex_mm",
+                  "axis_dir",
+                  "semi_angle_rad"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "surface_type": {
+                "const": "sphere"
+              }
+            },
+            "required": [
+              "surface_type"
+            ]
+          },
+          "then": {
+            "properties": {
+              "parameters": {
+                "type": "object",
+                "properties": {
+                  "center_mm": {
+                    "$ref": "#/$defs/vec3"
+                  },
+                  "radius_mm": {
+                    "type": "number",
+                    "exclusiveMinimum": 0
+                  }
+                },
+                "required": [
+                  "center_mm",
+                  "radius_mm"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "surface_type": {
+                "const": "torus"
+              }
+            },
+            "required": [
+              "surface_type"
+            ]
+          },
+          "then": {
+            "properties": {
+              "parameters": {
+                "type": "object",
+                "properties": {
+                  "center_mm": {
+                    "$ref": "#/$defs/vec3"
+                  },
+                  "axis_dir": {
+                    "$ref": "#/$defs/vec3"
+                  },
+                  "major_radius_mm": {
+                    "type": "number",
+                    "exclusiveMinimum": 0
+                  },
+                  "minor_radius_mm": {
+                    "type": "number",
+                    "exclusiveMinimum": 0
+                  }
+                },
+                "required": [
+                  "center_mm",
+                  "axis_dir",
+                  "major_radius_mm",
+                  "minor_radius_mm"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "surface_type": {
+                "const": "bspline"
+              }
+            },
+            "required": [
+              "surface_type"
+            ]
+          },
+          "then": {
+            "properties": {
+              "parameters": {
+                "type": "object",
+                "properties": {},
+                "required": [],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "surface_type": {
+                "const": "other"
+              }
+            },
+            "required": [
+              "surface_type"
+            ]
+          },
+          "then": {
+            "properties": {
+              "parameters": {
+                "type": "object",
+                "properties": {},
+                "required": [],
+                "additionalProperties": false
+              }
+            }
+          }
+        }
+      ]
+    },
+    "edge": {
+      "type": "object",
+      "properties": {
+        "edge_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "curve_type": {
+          "enum": [
+            "line",
+            "circle",
+            "ellipse",
+            "bspline",
+            "other"
+          ]
+        },
+        "length_mm": {
+          "type": "number",
+          "minimum": 0
+        },
+        "adjacent_faces": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "is_seam": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "edge_id",
+        "curve_type",
+        "length_mm",
+        "adjacent_faces",
+        "is_seam"
+      ],
+      "additionalProperties": false
+    },
+    "observed": {
+      "type": "object",
+      "properties": {
+        "root": {
+          "$ref": "#/$defs/occurrence"
+        },
+        "definitions": {
+          "type": "object",
+          "additionalProperties": {
+            "$ref": "#/$defs/definition"
+          }
+        }
+      },
+      "required": [
+        "root",
+        "definitions"
+      ],
+      "additionalProperties": false
+    },
+    "discretisation": {
+      "type": "object",
+      "properties": {
+        "settings": {
+          "type": "object",
+          "properties": {
+            "linear_deflection_mm": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
+            "angular_deflection_rad": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            }
+          },
+          "required": [
+            "linear_deflection_mm",
+            "angular_deflection_rad"
+          ],
+          "additionalProperties": false
+        },
+        "definitions": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "object",
+            "properties": {
+              "triangles_total": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "faces_total": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "faces_missing": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "max_deflection_mm": {
+                "type": "number",
+                "minimum": 0
+              },
+              "area_brep_mm2": {
+                "type": "number",
+                "minimum": 0
+              },
+              "area_mesh_mm2": {
+                "type": "number",
+                "minimum": 0
+              },
+              "area_rel_error": {
+                "oneOf": [
+                  {
+                    "type": "null"
+                  },
+                  {
+                    "type": "number",
+                    "minimum": 0
+                  }
+                ]
+              },
+              "face_patches": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "face_id": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "triangles": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "deflection_mm": {
+                      "oneOf": [
+                        {
+                          "type": "null"
+                        },
+                        {
+                          "type": "number",
+                          "minimum": 0
+                        }
+                      ]
+                    },
+                    "missing": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "face_id",
+                    "triangles",
+                    "deflection_mm",
+                    "missing"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            },
+            "required": [
+              "triangles_total",
+              "faces_total",
+              "faces_missing",
+              "max_deflection_mm",
+              "area_brep_mm2",
+              "area_mesh_mm2",
+              "area_rel_error",
+              "face_patches"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      "required": [
+        "settings",
+        "definitions"
+      ],
+      "additionalProperties": false
+    },
+    "tool": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "version": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "name",
+        "version"
+      ],
+      "additionalProperties": false
+    },
+    "relation": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "enum": [
+            "parallel_faces",
+            "perpendicular_faces",
+            "coaxial_faces",
+            "coplanar_faces"
+          ]
+        },
+        "definition_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "subjects": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "minItems": 2,
+          "maxItems": 2
+        },
+        "metrics": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "number"
+          }
+        },
+        "tolerance": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "number",
+            "minimum": 0
+          }
+        },
+        "detector": {
+          "$ref": "#/$defs/tool"
+        }
+      },
+      "required": [
+        "kind",
+        "definition_id",
+        "subjects",
+        "metrics",
+        "tolerance",
+        "detector"
+      ],
+      "additionalProperties": false
+    },
+    "proposition": {
+      "type": "object",
+      "properties": {
+        "proposition_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "predicate": {
+          "type": "string",
+          "minLength": 1
+        },
+        "subjects": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "properties": {
+              "definition_id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "face_id": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "required": [
+              "definition_id"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "parameters": {
+          "type": "object"
+        },
+        "assumptions": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "required_evidence": {
+          "enum": [
+            "proven",
+            "bounded",
+            "numerically_verified",
+            "simulated",
+            "estimated"
+          ]
+        }
+      },
+      "required": [
+        "proposition_id",
+        "predicate",
+        "subjects",
+        "parameters",
+        "assumptions"
+      ],
+      "additionalProperties": false
+    }
+  }
+}

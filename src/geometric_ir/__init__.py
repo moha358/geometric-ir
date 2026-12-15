@@ -35,10 +35,10 @@ __version__ = "0.1.2"
 
 
 def json_schema_path():
-    """Path-like resource of the published JSON Schema for schema_version 0.1 (structure only)."""
+    """Path-like resource of the published JSON Schema for schema_version 0.2 (structure only)."""
     from importlib.resources import files
 
-    return files(__name__) / "schema" / "ir-0.1.schema.json"
+    return files(__name__) / "schema" / "ir-0.2.schema.json"
 
 
 __all__ = [

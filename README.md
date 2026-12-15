@@ -39,7 +39,7 @@ flowchart LR
 - **Extracted from working consumers ([ADR 0004](docs/adr/0004-staged-integration-with-cad-to-usd-bridge.md)):** Rather than designing a speculative ontology upfront, the v0.1 schema is extracted directly from [cad-to-usd-bridge](https://github.com/moha358/cad-to-usd-bridge) and paired with an independent geometric analyser.
 
 ## Planned Scope (v0.1)
-- Versioned JSON schema (`schema_version: "0.1"`) and pure-Python data model ([docs/design/data-model.md](docs/design/data-model.md)).
+- Versioned JSON schema (`schema_version: "0.2"`) and pure-Python data model ([docs/design/data-model.md](docs/design/data-model.md)).
 - OCCT XDE adapter extracting assembly occurrences, part definitions, B-Rep face/edge summaries, and per-face tessellation provenance.
 - Occurrence-level revision matching operating directly on two IR documents (preserving zero mis-inheritance across design revisions).
 - Independent geometric/topological consumer operating on the same IR without re-invoking OCCT.

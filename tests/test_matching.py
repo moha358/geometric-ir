@@ -22,6 +22,11 @@ def part(name, fp, pos=(0, 0, 0), uuid=None):
     return ("part", name, fp, pos, uuid, [])
 
 
+def solid(name, fp):
+    """Geometry the parent assembly carries itself (ADR 0009): its fingerprint stands for shape and position."""
+    return ("solid", name, fp, (0, 0, 0), None, [])
+
+
 def asm(name, children, pos=(0, 0, 0), uuid=None):
     return ("assembly", name, None, pos, uuid, children)
 
@@ -42,8 +47,10 @@ def doc(*children) -> g.Document:
     def build(spec) -> g.Occurrence:
         kind, name, fp, pos, uuid, kids = spec
         pid = g.PersistentId("ap242_uuid", uuid) if uuid else None
+        origin = "assembly_geometry" if kind == "solid" else "component"
+        kind = "part" if kind == "solid" else kind
         return g.Occurrence(f"occ_{next(counter)}", name, kind, definition(fp) if kind == "part" else None,
-                            at(*pos), None, "", pid, [build(k) for k in kids])
+                            at(*pos), None, "", pid, [build(k) for k in kids], origin)
 
     root = build(asm("Root", list(children)))
     d = g.Document(g.Provenance("t.step", SHA, "STEP", "mm", g.Extractor("test", "0"), []), g.Observed(root, defs))
@@ -242,3 +249,26 @@ def test_match_occurrences_on_trees_with_own_ids():
     assert got == want
     assert ("/Root_0/Cover_5" in [x.old for x in match_occurrences(old_tree, new.observed.root, old_fps, new_fps)
                                   if x.rule == "renamed"])
+
+
+# -- geometry an assembly carries itself (ADR 0009) ---------------------------------------------
+
+
+def test_reused_name_of_an_assembly_solid_is_not_matched():
+    """Bolt deleted at one hole and another Bolt added at a second one: the identity placements agree."""
+    assert by_name(doc(solid("Bolt", "a")), doc(solid("Bolt", "b"))) == [
+        (None, "added", "Bolt@0", None), ("Bolt@0", "ambiguous", None, None)]
+
+
+def test_unchanged_renamed_and_deleted_assembly_solids():
+    old = doc(solid("Cover", "a"), solid("Solid", "b"), solid("Solid", "c"), solid("Plate", "d"))
+    new = doc(solid("Solid", "c"), solid("Solid", "b"), solid("Base plate", "d"))
+    assert by_name(old, new) == sorted([
+        ("Cover@0", "removed", None, None), ("Solid@0", "matched", "Solid@0", "exact"),
+        ("Solid@0", "matched", "Solid@0", "exact"), ("Plate@0", "matched", "Base plate@0", "renamed")], key=str)
+
+
+def test_component_and_assembly_solid_are_never_matched_to_each_other():
+    for old, new in ((part("Bolt", "a"), solid("Bolt", "a")), (solid("Bolt", "a"), part("Bolt", "a")),
+                     (part("Bolt", "a"), solid("Screw", "a"))):
+        assert {d.status for d in match_documents(doc(old), doc(new)) if d.rule != "root"} == {"ambiguous", "added"}

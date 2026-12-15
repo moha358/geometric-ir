@@ -1,4 +1,4 @@
-"""In-memory data model of an `.ir.json` document (schema_version "0.1").
+"""In-memory data model of an `.ir.json` document (schema_version "0.2").
 
 Field names and units follow docs/design/data-model.md. ``Document.from_dict`` validates first
 (see :mod:`geometric_ir.validate`), so the classes below never hold a structurally invalid
@@ -104,18 +104,22 @@ class Occurrence:
     source_label: str = ""
     persistent_id: PersistentId | None = None
     children: list[Occurrence] = field(default_factory=list)
+    #: "component" (a STEP component occurrence, or the root) or "assembly_geometry" (geometry the
+    #: parent assembly carries itself, whose transform is not evidence of identity; ADR 0009).
+    origin: str = "component"
 
     @classmethod
     def from_dict(cls, d: dict[str, Any]) -> Occurrence:
         return cls(d["occ_id"], d["name"], d["kind"], d["definition_id"], tuple(d["transform"]),
                    _tuple(d["color"]), d["source_label"], PersistentId.from_dict(d["persistent_id"]),
-                   [cls.from_dict(c) for c in d["children"]])
+                   [cls.from_dict(c) for c in d["children"]], d.get("origin", "component"))
 
     def to_dict(self) -> dict[str, Any]:
         return {
             "occ_id": self.occ_id,
             "name": self.name,
             "kind": self.kind,
+            "origin": self.origin,
             "definition_id": self.definition_id,
             "transform": list(self.transform),
             "color": _list(self.color),
@@ -501,7 +505,10 @@ class Document:
 
     @classmethod
     def from_dict(cls, d: dict[str, Any], *, validate: bool = True) -> Document:
-        """Build a document from parsed JSON. Raises ``ValidationError`` unless ``validate=False``."""
+        """Build a document from parsed JSON. Raises ``ValidationError`` unless ``validate=False``.
+
+        An older supported version is upgraded: the document has the current ``schema_version``.
+        """
         if validate:
             check(d)
         return cls(
@@ -510,7 +517,6 @@ class Document:
             discretisation=Discretisation.from_dict(d["discretisation"]) if "discretisation" in d else None,
             inferred=Inferred.from_dict(d["inferred"]) if "inferred" in d else None,
             assertions=[Proposition.from_dict(a) for a in d["assertions"]] if "assertions" in d else None,
-            schema_version=d["schema_version"],
         )
 
     def to_dict(self) -> dict[str, Any]:

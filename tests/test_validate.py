@@ -88,6 +88,12 @@ CASES = [
     ("unknown definition", set_(f"{OCC2}/definition_id", "def_9"), f"{OCC2}/definition_id", "consistency"),
     ("part without definition", set_(f"{OCC2}/definition_id", None), f"{OCC2}/definition_id", "consistency"),
     ("assembly with definition", set_(f"{ROOT}/definition_id", "def_0"), f"{ROOT}/definition_id", "consistency"),
+    ("unknown origin", set_(f"{OCC2}/origin", "body"), f"{OCC2}/origin", "structure"),
+    ("missing origin", delete(f"{OCC2}/origin"), OCC2, "structure"),
+    ("own geometry on an assembly", set_(f"{ROOT}/origin", "assembly_geometry"), f"{ROOT}/origin", "consistency"),
+    ("own geometry with an identifier", apply(
+        set_(f"{OCC2}/origin", "assembly_geometry"),
+        set_(f"{OCC2}/persistent_id", {"scheme": "ap242_uuid", "value": "x"})), f"{OCC2}/persistent_id", "consistency"),
     ("part with children", lambda d: at(d, OCC2)["children"].append(json.loads(json.dumps(at(d, f"{ROOT}/children/2")))
                                                                      | {"occ_id": "occ_9"}),
      f"{OCC2}/children", "consistency"),
@@ -230,7 +236,7 @@ def test_non_finite_number_in_memory(example):
 
 def test_minimal_document_without_definitions_or_discretisation(example):
     doc = {
-        "schema_version": "0.1",
+        "schema_version": "0.2",
         "provenance": example["provenance"],
         "observed": {"root": {**example["observed"]["root"], "children": []}, "definitions": {}},
     }
@@ -242,3 +248,27 @@ def test_non_object_document():
     assert [str(i) for i in g.validate([])] == ["/: expected object, got array"]
     with pytest.raises(g.ValidationError, match="1 schema issue"):
         g.check([])
+
+
+def _as_0_1(doc):
+    def strip(occ):
+        del occ["origin"]
+        for c in occ["children"]:
+            strip(c)
+    doc = json.loads(json.dumps(doc))
+    doc["schema_version"] = "0.1"
+    strip(doc["observed"]["root"])
+    return doc
+
+
+def test_version_0_1_is_read_and_upgraded(example):
+    """0.1 had no origin: every occurrence came from a component."""
+    old = _as_0_1(example)
+    assert g.validate(old) == []
+    assert g.Document.from_dict(old).to_dict() == g.Document.from_dict(example).to_dict()
+
+
+def test_origin_is_an_unknown_field_in_version_0_1(example):
+    old = _as_0_1(example)
+    old["observed"]["root"]["origin"] = "component"
+    assert [i.path for i in g.validate(old)] == ["/observed/root/origin"]

@@ -17,7 +17,7 @@ It is an **auxiliary semantic layer**, not a replacement for STEP AP242, OCCT XD
 | U5 | Checking engineering or geometric requirements across different solvers | Solvers emit incompatible pass/fail logs without distinguishing numerical heuristics from formal proofs | An experimental minimal proposition & verification report contract with explicit evidence tiers ([verification contract](design/verification-contract.md)) |
 
 ## In scope (v0.1)
-- Versioned JSON schema (`schema_version: "0.1"`) and pure-Python data classes (`geometric_ir`).
+- Versioned JSON schema (`schema_version: "0.2"`) and pure-Python data classes (`geometric_ir`).
 - Source provenance: input filename, SHA-256 digest, original length unit, kernel/adapter version, read warnings.
 - Assembly hierarchy (`Occurrence`) and shared shapes (`PartDefinition`) with canonical units (`mm`, `rad`, linear RGB, row-vector 4x4 matrices) and AP242 occurrence UUIDs when present.
 - Observed B-Rep topology and analytic summaries per part definition: solid/shell/face/edge/vertex counts, closedness flags, analytic surface types (`plane`, `cylinder`, `cone`, `sphere`, `torus`, `bspline`, `other`) with canonical parameters, face orientations, and face-adjacency edges.

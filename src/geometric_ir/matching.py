@@ -13,6 +13,10 @@ The rules and their order are cad-to-usd-bridge's (matching.py), applied per mat
 4. renamed       parts only: same fingerprint and placement, unique both ways, and neither name
                  survives on the other side.
 
+Geometry that an assembly carries itself (origin "assembly_geometry", ADR 0009) has no placement in
+the file, so an unchanged transform says nothing about it: rule 3 is not used for it. Its fingerprint
+contains its position, which rules 2 and 4 require. It is never matched to a component occurrence.
+
 An old occurrence left over with plausible candidates (same name, or same fingerprint for a part)
 is AMBIGUOUS; one without candidates is REMOVED. Descendants of an unmatched occurrence are
 REMOVED with it; new occurrences not matched are ADDED. Sibling order is never used as evidence.
@@ -69,6 +73,10 @@ class _Signals:
     @property
     def name(self) -> str:
         return self.occ.name
+
+    @property
+    def origin(self) -> str:
+        return self.occ.origin
 
     @property
     def uuid(self) -> str | None:
@@ -129,7 +137,7 @@ def _match_siblings(old: list[_Signals], new: list[_Signals]):
 
     # 2. exact: same kind, name, shape and placement, unique both ways
     def exact(o: _Signals, n: _Signals) -> bool:
-        return (o.kind == n.kind and o.name == n.name and o.fingerprint == n.fingerprint
+        return (o.kind == n.kind and o.origin == n.origin and o.name == n.name and o.fingerprint == n.fingerprint
                 and same_place(o.transform, n.transform))
 
     for o in list(rem_old):
@@ -144,9 +152,9 @@ def _match_siblings(old: list[_Signals], new: list[_Signals]):
     old_shapes = Counter(o.fingerprint for o in old if o.kind == "part")
     new_shapes = Counter(n.fingerprint for n in new if n.kind == "part")
     for o in list(rem_old):
-        if old_names[o.name] != 1 or new_names[o.name] != 1:
+        if old_names[o.name] != 1 or new_names[o.name] != 1 or o.origin == "assembly_geometry":
             continue
-        cands = [n for n in rem_new if n.name == o.name and n.kind == o.kind]
+        cands = [n for n in rem_new if n.name == o.name and n.kind == o.kind and n.origin == o.origin]
         if len(cands) != 1:
             continue
         n = cands[0]
@@ -156,7 +164,8 @@ def _match_siblings(old: list[_Signals], new: list[_Signals]):
 
     # 4. renamed part: same shape and placement, unique both ways, names do not survive
     def same_body(o: _Signals, n: _Signals) -> bool:
-        return o.kind == n.kind == "part" and o.fingerprint == n.fingerprint and same_place(o.transform, n.transform)
+        return (o.kind == n.kind == "part" and o.origin == n.origin and o.fingerprint == n.fingerprint
+                and same_place(o.transform, n.transform))
 
     for o in [o for o in rem_old if o.kind == "part"]:
         if new_names[o.name]:

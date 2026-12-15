@@ -10,12 +10,12 @@ To avoid unit-mismatch bugs across consumers while keeping full traceability to 
 - **Colours:** linear RGB `[r, g, b]` in `[0.0, 1.0]`.
 - **Vectors and axes:** unit vectors `[x, y, z]` in the part definition's local coordinate frame unless explicitly noted as world-frame.
 
-## 2. Top-Level Document Structure (`schema_version: "0.1"`)
+## 2. Top-Level Document Structure (`schema_version: "0.2"`)
 Every `.ir.json` document separates provenance, observed CAD content, inferred relations, and optional assertions into distinct top-level keys ([ADR 0003](../adr/0003-epistemic-separation-and-mesh-boundary.md)):
 
 ```json
 {
-  "schema_version": "0.1",
+  "schema_version": "0.2",
   "provenance": { ... },
   "observed": {
     "root": { ... },
@@ -47,6 +47,7 @@ Records where the IR came from and what extracted it:
 - `occ_id`: deterministic local identifier within this document (e.g. `"occ_0"`, `"occ_1"`). Not assumed stable across revisions.
 - `name`: occurrence name (from STEP `NAUO` name, falling back to product definition name, never raw sequential `NAUO` numeric IDs).
 - `kind`: `"assembly"` | `"part"`.
+- `origin`: `"component"` (a STEP component occurrence, or the root) | `"assembly_geometry"` (geometry that the parent assembly product carries itself). Each solid of an assembly's own geometry is one part with its own definition, named after the STEP solid, or `Solid` when that has no name. The rest of that geometry is one part called `Geometry`. Such a part has no `persistent_id`, and its `transform` is normally the identity ([ADR 0009](../adr/0009-assembly-level-solids-as-parts.md)).
 - `definition_id`: key into `observed.definitions` when `kind == "part"`, else `null`.
 - `transform`: 16-element row-major 4x4 matrix relative to parent (`mm`).
 - `color`: `[r, g, b]` occurrence-level override or `null`.
@@ -127,6 +128,8 @@ Matching an old IR document (`rev_a.ir.json`, or a saved part-map projection) ag
 3. **`unique_name`**: name appears once among old siblings and once among new siblings, and at least one of `fingerprint` or `transform` is unchanged. Among identical parts (a `fingerprint` shared by two or more part siblings on either side) the `transform` must be unchanged: CAD systems number duplicate labels and may reuse a deleted part's label ([ADR 0007](../adr/0007-unique-names-among-identical-parts.md)).
 4. **`renamed`**: parts only; same `fingerprint` and `transform`, unique both ways, and neither the old nor new name survives among siblings.
 
+Occurrences of different `origin` are never matched to each other. Rule 3 is not used for `"assembly_geometry"`: its `transform` is not read from the file as a placement, so an unchanged one says nothing. A solid of an assembly whose shape or position changed is therefore held ([ADR 0009](../adr/0009-assembly-level-solids-as-parts.md)).
+
 Unmatched old occurrences with surviving same-name or same-fingerprint candidates are classified `ambiguous`; those without candidates are `removed`. Sibling order is never consulted.
 
 Implemented in `geometric_ir.matching` (`geometric-ir match OLD NEW`). The two roots are always matched (rule `root`); descendants of an `ambiguous` or `removed` occurrence are `removed` with it, and unmatched new occurrences and their descendants are `added`. Placement is compared entry by entry on the 16 transform values within `1e-4`. Matched occurrences report `changes` (`renamed`, `moved`, `shape_changed`). Each occurrence of either document appears in exactly one decision. Siblings with identical signals are told apart by object identity, never by position.
@@ -136,12 +139,13 @@ Implemented in `geometric_ir.matching` (`geometric-ir match OLD NEW`). The two r
 **Consumers that keep their own records.** `match_occurrences(old_root, new_root, old_fingerprints, new_fingerprints)` runs the same matching on two occurrence trees, with each part's fingerprint looked up by its `definition_id`. `match_documents` is this function applied to two documents. cad-to-usd-bridge rebuilds its previous import from its part map, using prim paths as `occ_id`. It reads the new revision with `geometric_ir.adapters.occt.read_step_with_shapes`, which returns the document together with each definition's OCCT shape, for meshing. The shapes are not part of the IR and are never serialised. It also writes the document of every import next to its USD. It links prims to `occ_id` / `definition_id`, and each mesh triangle to its face index (`face_id` `f<i>`), so verification results on the document can be located in the USD. These ids belong to one read and are not stable across revisions ([cad-to-usd-bridge ADR 0010](https://github.com/moha358/cad-to-usd-bridge/blob/main/docs/adr/0010-link-usd-to-geometric-ir.md)).
 
 ## 8. Validation
-`geometric_ir.validate` implements this specification ([ADR 0005](../adr/0005-schema-validation.md)); the structural part is also published as JSON Schema in `src/geometric_ir/schema/ir-0.1.schema.json`. A synthetic example document is in [`examples/fixture.ir.json`](../../examples/fixture.ir.json).
+`geometric_ir.validate` implements this specification ([ADR 0005](../adr/0005-schema-validation.md)); the structural part is also published as JSON Schema in `src/geometric_ir/schema/ir-0.2.schema.json`. Version `"0.1"` documents (no `origin`) are still read: every occurrence becomes a `"component"`, and the document is written back as `"0.2"`. A synthetic example document is in [`examples/fixture.ir.json`](../../examples/fixture.ir.json).
 
 **Structure** (validator and JSON Schema): types, required fields, and enums as listed above; no unknown fields at any level; numbers finite; `source_file` is a base name; `source_sha256` is 64 lower-case hex digits and `fingerprint` 16; colours within `[0, 1]`; `transform` has 16 numbers; areas, lengths, counts, and deflections are non-negative; radii and tessellation settings are positive; `semi_angle_rad` lies in `(0, π/2)`; each `surface_type` has exactly its listed `parameters` (none for `bspline` / `other`).
 
 **Consistency** (validator only):
 - `occ_id` is unique in the document; `def_id` equals its key in `observed.definitions`.
+- `origin: "assembly_geometry"` is used only on parts without a `persistent_id`.
 - A `part` occurrence refers to an existing definition and has no children; an `assembly` occurrence has `definition_id: null`. Every definition is used by at least one occurrence.
 - `face_id` and `edge_id` are unique within their definition; `adjacent_faces` refer to faces of the same definition.
 - `normal` and `axis_dir` have unit length within `1e-9`.

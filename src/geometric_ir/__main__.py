@@ -29,7 +29,7 @@ def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(prog="geometric-ir", description="Tools for geometric-ir documents.")
     ap.add_argument("--version", action="version", version=f"geometric-ir {__version__}")
     sub = ap.add_subparsers(dest="command", required=True)
-    val = sub.add_parser("validate", help="check .ir.json files against schema_version 0.1")
+    val = sub.add_parser("validate", help="check .ir.json files against schema_version 0.2 (or 0.1)")
     val.add_argument("files", nargs="+", type=Path, metavar="FILE")
     mat = sub.add_parser("match", help="match the occurrences of two revisions (JSON on stdout)")
     mat.add_argument("old", type=Path)

@@ -1,5 +1,5 @@
 {
-  "schema_version": "0.1",
+  "schema_version": "0.2",
   "provenance": {
     "source_file": "fixture_example.step",
     "source_sha256": "7685191ffb5dbbf2e55e97444461d2d2e0ed39baef3dd4fc328181ad769c79aa",
@@ -18,6 +18,7 @@
       "occ_id": "occ_0",
       "name": "Fixture",
       "kind": "assembly",
+      "origin": "component",
       "definition_id": null,
       "transform": [
         1,
@@ -45,6 +46,7 @@
           "occ_id": "occ_1",
           "name": "Plate",
           "kind": "part",
+          "origin": "component",
           "definition_id": "def_1",
           "transform": [
             1,
@@ -76,6 +78,7 @@
           "occ_id": "occ_2",
           "name": "Block",
           "kind": "part",
+          "origin": "component",
           "definition_id": "def_0",
           "transform": [
             1,
@@ -107,6 +110,7 @@
           "occ_id": "occ_3",
           "name": "Block",
           "kind": "part",
+          "origin": "component",
           "definition_id": "def_0",
           "transform": [
             1,

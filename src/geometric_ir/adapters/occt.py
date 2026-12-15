@@ -23,7 +23,7 @@ from pathlib import Path
 
 import OCP
 from OCP.Bnd import Bnd_Box
-from OCP.BRep import BRep_Tool
+from OCP.BRep import BRep_Builder, BRep_Tool
 from OCP.BRepAdaptor import BRepAdaptor_Curve, BRepAdaptor_Surface
 from OCP.BRepBndLib import BRepBndLib
 from OCP.BRepGProp import BRepGProp
@@ -33,14 +33,17 @@ from OCP.GProp import GProp_GProps
 from OCP.IFSelect import IFSelect_RetDone
 from OCP.Quantity import Quantity_Color
 from OCP.STEPCAFControl import STEPCAFControl_Reader
-from OCP.STEPConstruct import STEPConstruct_Tool
+from OCP.STEPConstruct import STEPConstruct, STEPConstruct_Tool
 from OCP.StepRepr import StepRepr_NextAssemblyUsageOccurrence
+from OCP.StepShape import StepShape_SolidModel
 from OCP.TColStd import TColStd_SequenceOfAsciiString
 from OCP.TCollection import TCollection_AsciiString, TCollection_ExtendedString
 from OCP.TDataStd import TDataStd_Name
 from OCP.TDF import TDF_AttributeIterator, TDF_Label, TDF_LabelSequence, TDF_Tool
 from OCP.TDocStd import TDocStd_Document
 from OCP.TopAbs import (
+    TopAbs_COMPOUND,
+    TopAbs_COMPSOLID,
     TopAbs_EDGE,
     TopAbs_EXTERNAL,
     TopAbs_FACE,
@@ -53,7 +56,7 @@ from OCP.TopAbs import (
 )
 from OCP.TopExp import TopExp, TopExp_Explorer
 from OCP.TopLoc import TopLoc_Location
-from OCP.TopoDS import TopoDS, TopoDS_Shape
+from OCP.TopoDS import TopoDS, TopoDS_Compound, TopoDS_Iterator, TopoDS_Shape
 from OCP.TopTools import TopTools_IndexedMapOfShape
 from OCP.XCAFDoc import XCAFDoc_ColorType, XCAFDoc_DocumentTool
 
@@ -130,6 +133,14 @@ def _color(color_tool, label: TDF_Label) -> tuple[float, float, float] | None:
     return None
 
 
+def _shape_color(color_tool, shape: TopoDS_Shape) -> tuple[float, float, float] | None:
+    c = Quantity_Color()
+    for kind in (XCAFDoc_ColorType.XCAFDoc_ColorSurf, XCAFDoc_ColorType.XCAFDoc_ColorGen):
+        if color_tool.GetColor(shape, kind, c):
+            return (c.Red(), c.Green(), c.Blue())
+    return None
+
+
 def _matrix(location) -> Matrix4:
     """TopLoc_Location -> 16 values, row-major, row-vector convention (translation in row 3)."""
     t = location.Transformation()
@@ -200,6 +211,51 @@ def _nauo_by_component(reader: STEPCAFControl_Reader, shapes) -> dict[str, tuple
         label = STEPCAFControl_Reader.FindInstance_s(ent, shapes, tool, label_map)
         if not label.IsNull():
             out[_entry(label)] = (ent.Id().ToCString(), ent.Name().ToCString() if ent.Name() else "")
+    return out
+
+
+class _SolidNames:
+    """Names of the STEP solids (MANIFOLD_SOLID_BREP, ...), looked up by the shape they became."""
+
+    def __init__(self, reader: STEPCAFControl_Reader):
+        process = reader.Reader().WS().TransferReader().TransientProcess()
+        model = reader.Reader().StepModel()
+        self._shapes = TopTools_IndexedMapOfShape()
+        self._names: dict[int, str] = {}
+        for i in range(1, model.NbEntities() + 1):
+            ent = model.Entity(i)
+            if isinstance(ent, StepShape_SolidModel):
+                shape = STEPConstruct.FindShape_s(process, ent)
+                if not shape.IsNull():
+                    name = ent.Name().ToCString() if ent.Name() else ""
+                    self._names.setdefault(self._shapes.Add(shape.Located(TopLoc_Location())), name)
+
+    def get(self, solid: TopoDS_Shape) -> str:
+        return self._names.get(self._shapes.FindIndex(solid.Located(TopLoc_Location())), "")
+
+
+def _solids_and_rest(shape: TopoDS_Shape) -> tuple[list[TopoDS_Shape], list[TopoDS_Shape]]:
+    """The solids in ``shape`` (through nested compounds), and its other non-empty members."""
+    if shape.ShapeType() == TopAbs_SOLID:
+        return [shape], []
+    if shape.ShapeType() not in (TopAbs_COMPOUND, TopAbs_COMPSOLID):
+        return [], [shape]
+    solids: list[TopoDS_Shape] = []
+    rest: list[TopoDS_Shape] = []
+    it = TopoDS_Iterator(shape)
+    while it.More():
+        s, r = _solids_and_rest(it.Value())
+        solids += s
+        rest += r
+        it.Next()
+    return solids, rest
+
+
+def _compound(members: list[TopoDS_Shape]) -> TopoDS_Shape:
+    out, builder = TopoDS_Compound(), BRep_Builder()
+    builder.MakeCompound(out)
+    for m in members:
+        builder.Add(out, m)
     return out
 
 
@@ -439,6 +495,8 @@ def read_step_with_shapes(path: str | Path, tessellation: TessellationSettings |
     definitions: dict[str, PartDefinition] = {}
     def_by_label: dict[str, str] = {}
     def_shapes: dict[str, TopoDS_Shape] = {}
+    own_by_label: dict[str, list[str]] = {}
+    solid_names: _SolidNames | None = None
     counter = {"occ": 0}
 
     def next_occ_id() -> str:
@@ -453,24 +511,42 @@ def read_step_with_shapes(path: str | Path, tessellation: TessellationSettings |
             return nauo[1] or _name(ref) or "Part"
         return _name(comp) or _name(ref) or "Part"
 
+    def define(shape: TopoDS_Shape, name: str, label: str, color) -> str:
+        def_id = f"def_{len(definitions)}"
+        def_shapes[def_id] = shape
+        faces, edges = _indexed(shape, TopAbs_FACE), _indexed(shape, TopAbs_EDGE)
+        counts = TopologyCounts(_indexed(shape, TopAbs_SOLID).Extent(), _indexed(shape, TopAbs_SHELL).Extent(),
+                                faces.Extent(), edges.Extent(), _indexed(shape, TopAbs_VERTEX).Extent())
+        mass, brep = _mass_properties(shape), _brep(shape, faces, edges)
+        warning = _unsign_face_areas(name, mass, brep)
+        if warning:
+            warnings.append(warning)
+        definitions[def_id] = PartDefinition(def_id, name, label, color, mass, counts, shape_fingerprint(shape), brep)
+        return def_id
+
     def definition_for(ref: TDF_Label) -> str:
         key = _entry(ref)
         if key not in def_by_label:
-            def_id = f"def_{len(def_by_label)}"
-            def_by_label[key] = def_id
-            shape = shapes.GetShape_s(ref)
-            def_shapes[def_id] = shape
-            faces, edges = _indexed(shape, TopAbs_FACE), _indexed(shape, TopAbs_EDGE)
-            counts = TopologyCounts(_indexed(shape, TopAbs_SOLID).Extent(), _indexed(shape, TopAbs_SHELL).Extent(),
-                                    faces.Extent(), edges.Extent(), _indexed(shape, TopAbs_VERTEX).Extent())
-            name = _name(ref) or "Part"
-            mass, brep = _mass_properties(shape), _brep(shape, faces, edges)
-            warning = _unsign_face_areas(name, mass, brep)
-            if warning:
-                warnings.append(warning)
-            definitions[def_id] = PartDefinition(
-                def_id, name, key, _color(colors, ref), mass, counts, shape_fingerprint(shape), brep)
+            def_by_label[key] = define(shapes.GetShape_s(ref), _name(ref) or "Part", key, _color(colors, ref))
         return def_by_label[key]
+
+    def own_geometry(assembly: str, ref: TDF_Label) -> list[str]:
+        """The definitions made from geometry that an assembly carries itself: one per solid, plus
+        one for everything that is not a solid (ADR 0009)."""
+        nonlocal solid_names
+        key = _entry(ref)
+        if key not in own_by_label:
+            if solid_names is None:
+                solid_names = _SolidNames(reader)
+            shape, color = shapes.GetShape_s(ref), _color(colors, ref)
+            solids, rest = _solids_and_rest(shape)
+            own_by_label[key] = [define(s, solid_names.get(s) or "Solid", key, _shape_color(colors, s) or color)
+                                 for s in solids]
+            if rest or not solids:
+                own_by_label[key].append(define(_compound(rest) if solids else shape, "Geometry", key, color))
+            warnings.append(f"{assembly}: the assembly carries geometry of its own, read as {len(solids)} solid(s)"
+                            + (" and one part for the geometry that is not a solid" if rest or not solids else ""))
+        return own_by_label[key]
 
     def build(label: TDF_Label, name: str, transform: Matrix4, color, source: str, uuid: str | None) -> Occurrence:
         pid = PersistentId(UUID_SCHEME, uuid) if uuid else None
@@ -484,6 +560,12 @@ def read_step_with_shapes(path: str | Path, tessellation: TessellationSettings |
             ref = TDF_Label()
             shapes.GetReferredShape_s(comp, ref)
             nauo = nauos.get(_entry(comp))
+            if nauo is None and not shapes.IsAssembly_s(ref):  # not a component: the assembly's own geometry
+                place, label_color = _matrix(shapes.GetLocation_s(comp)), _color(colors, comp)
+                occ.children += [Occurrence(next_occ_id(), definitions[d].name, "part", d, place, label_color,
+                                            _entry(comp), None, origin="assembly_geometry")
+                                 for d in own_geometry(name, ref)]
+                continue
             occ.children.append(build(ref, occurrence_name(comp, ref), _matrix(shapes.GetLocation_s(comp)),
                                       _color(colors, comp), _entry(comp), uuids.get(nauo[0]) if nauo else None))
         return occ

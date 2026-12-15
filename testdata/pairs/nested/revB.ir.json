@@ -1,5 +1,5 @@
 {
-  "schema_version": "0.1",
+  "schema_version": "0.2",
   "provenance": {
     "source_file": "revB.step",
     "source_sha256": "a1bbfb6e84f32f0f5e8ad7897bbc377e26a6305b676da385b1232c85f0284127",
@@ -17,6 +17,7 @@
       "occ_id": "occ_0",
       "name": "Robot",
       "kind": "assembly",
+      "origin": "component",
       "definition_id": null,
       "transform": [
         1,
@@ -44,6 +45,7 @@
           "occ_id": "occ_1",
           "name": "Base",
           "kind": "part",
+          "origin": "component",
           "definition_id": "def_0",
           "transform": [
             1.0,
@@ -72,6 +74,7 @@
           "occ_id": "occ_2",
           "name": "Arm",
           "kind": "assembly",
+          "origin": "component",
           "definition_id": null,
           "transform": [
             1.0,
@@ -99,6 +102,7 @@
               "occ_id": "occ_3",
               "name": "Link",
               "kind": "part",
+              "origin": "component",
               "definition_id": "def_1",
               "transform": [
                 1.0,
@@ -127,6 +131,7 @@
               "occ_id": "occ_4",
               "name": "Screw",
               "kind": "part",
+              "origin": "component",
               "definition_id": "def_2",
               "transform": [
                 1.0,
@@ -155,6 +160,7 @@
               "occ_id": "occ_5",
               "name": "Screw",
               "kind": "part",
+              "origin": "component",
               "definition_id": "def_3",
               "transform": [
                 1.0,
@@ -185,6 +191,7 @@
           "occ_id": "occ_6",
           "name": "EndEffector",
           "kind": "part",
+          "origin": "component",
           "definition_id": "def_4",
           "transform": [
             1.0,

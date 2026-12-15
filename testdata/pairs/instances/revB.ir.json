@@ -1,5 +1,5 @@
 {
-  "schema_version": "0.1",
+  "schema_version": "0.2",
   "provenance": {
     "source_file": "revB.step",
     "source_sha256": "d11e487750032396c716bb3c95e2bb6a4dfaf61ca5ce125011684685e07f0130",
@@ -17,6 +17,7 @@
       "occ_id": "occ_0",
       "name": "Plate",
       "kind": "assembly",
+      "origin": "component",
       "definition_id": null,
       "transform": [
         1,
@@ -44,6 +45,7 @@
           "occ_id": "occ_1",
           "name": "Base",
           "kind": "part",
+          "origin": "component",
           "definition_id": "def_0",
           "transform": [
             1.0,
@@ -72,6 +74,7 @@
           "occ_id": "occ_2",
           "name": "Bolt",
           "kind": "part",
+          "origin": "component",
           "definition_id": "def_1",
           "transform": [
             1.0,
@@ -100,6 +103,7 @@
           "occ_id": "occ_3",
           "name": "Bolt",
           "kind": "part",
+          "origin": "component",
           "definition_id": "def_1",
           "transform": [
             1.0,
@@ -128,6 +132,7 @@
           "occ_id": "occ_4",
           "name": "Bolt",
           "kind": "part",
+          "origin": "component",
           "definition_id": "def_1",
           "transform": [
             1.0,
@@ -156,6 +161,7 @@
           "occ_id": "occ_5",
           "name": "Bolt",
           "kind": "part",
+          "origin": "component",
           "definition_id": "def_1",
           "transform": [
             1.0,
@@ -184,6 +190,7 @@
           "occ_id": "occ_6",
           "name": "Bolt",
           "kind": "part",
+          "origin": "component",
           "definition_id": "def_1",
           "transform": [
             1.0,
@@ -212,6 +219,7 @@
           "occ_id": "occ_7",
           "name": "Bolt",
           "kind": "part",
+          "origin": "component",
           "definition_id": "def_1",
           "transform": [
             1.0,

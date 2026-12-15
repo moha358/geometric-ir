@@ -1,8 +1,8 @@
 {
-  "schema_version": "0.1",
+  "schema_version": "0.2",
   "provenance": {
     "source_file": "bracket.step",
-    "source_sha256": "b4dd0fb70cf9ab1819a9520369a2384adb4c495fa7eb55407c7c8abb5dbe82f6",
+    "source_sha256": "7154a5d9a12ab6f46ad3855d52590dce0177c2880da296f180ad86a2db2a047f",
     "source_format": "STEP",
     "source_length_unit": "mm",
     "extractor": {
@@ -17,6 +17,7 @@
       "occ_id": "occ_0",
       "name": "bracket",
       "kind": "assembly",
+      "origin": "component",
       "definition_id": null,
       "transform": [
         1,
@@ -44,6 +45,7 @@
           "occ_id": "occ_1",
           "name": "Open CASCADE STEP translator 7.9 1",
           "kind": "part",
+          "origin": "component",
           "definition_id": "def_0",
           "transform": [
             1,

@@ -73,7 +73,7 @@ def test_invalid_json_is_rejected():
 
 
 def test_loading_an_invalid_document_raises_validation_error(example):
-    example["schema_version"] = "0.2"
+    example["schema_version"] = "9.9"
     with pytest.raises(g.ValidationError) as e:
         g.loads(json.dumps(example))
     assert [i.path for i in e.value.issues] == ["/schema_version"]

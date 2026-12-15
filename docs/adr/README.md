@@ -12,4 +12,4 @@ New records: copy `0000-template.md` and number sequentially.
 | [0006](0006-relations-propositions-and-numerical-checker.md) | Structure of inferred relations and propositions, and verdict rules of the numerical checker | Accepted |
 | [0007](0007-unique-names-among-identical-parts.md) | A unique name is not enough among identical parts | Accepted |
 | [0008](0008-move-hole-candidates-to-v0.2.md) | Move cylindrical hole candidates from v0.1 to v0.2 | Accepted |
-| [0009](0009-assembly-level-solids-as-parts.md) | Solids written directly in an assembly become parts | Proposed |
+| [0009](0009-assembly-level-solids-as-parts.md) | Solids written directly in an assembly become parts | Accepted |
