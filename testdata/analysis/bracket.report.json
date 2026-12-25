@@ -1,6 +1,6 @@
 {
   "schema_version": "0.1-experimental",
-  "ir_sha256": "ebb8de339e8e3978c3916a56e9e774fed859e8663c67c5681cd9165d40fd0097",
+  "ir_sha256": "1591ea46f2a61df5ab0989a1fc9eccc4cdad39518f584f2895d161540898af87",
   "results": [
     {
       "proposition_id": "closed",
@@ -12,7 +12,7 @@
       },
       "metrics": {},
       "trust_boundary": {
-        "extraction": "geometric-ir-occt 0.1.2, OCCT (OCP 7.9.3.1); float64; millimetres (source unit: mm)",
+        "extraction": "geometric-ir-occt 0.1.3, OCCT (OCP 7.9.3.1); float64; millimetres (source unit: mm)",
         "idealisation": "faces as their underlying analytic surfaces (planes, axes) as extracted; trims and face extents not considered",
         "arithmetic": "IEEE 754 double precision, no outward rounding"
       }
@@ -29,7 +29,7 @@
         "measured_angle_rad": 0.0
       },
       "trust_boundary": {
-        "extraction": "geometric-ir-occt 0.1.2, OCCT (OCP 7.9.3.1); float64; millimetres (source unit: mm)",
+        "extraction": "geometric-ir-occt 0.1.3, OCCT (OCP 7.9.3.1); float64; millimetres (source unit: mm)",
         "idealisation": "faces as their underlying analytic surfaces (planes, axes) as extracted; trims and face extents not considered",
         "arithmetic": "IEEE 754 double precision, no outward rounding"
       }
@@ -46,7 +46,7 @@
         "measured_angle_rad": 0.008726646259973209
       },
       "trust_boundary": {
-        "extraction": "geometric-ir-occt 0.1.2, OCCT (OCP 7.9.3.1); float64; millimetres (source unit: mm)",
+        "extraction": "geometric-ir-occt 0.1.3, OCCT (OCP 7.9.3.1); float64; millimetres (source unit: mm)",
         "idealisation": "faces as their underlying analytic surfaces (planes, axes) as extracted; trims and face extents not considered",
         "arithmetic": "IEEE 754 double precision, no outward rounding"
       }
@@ -63,7 +63,7 @@
         "angle_error_rad": 0.0
       },
       "trust_boundary": {
-        "extraction": "geometric-ir-occt 0.1.2, OCCT (OCP 7.9.3.1); float64; millimetres (source unit: mm)",
+        "extraction": "geometric-ir-occt 0.1.3, OCCT (OCP 7.9.3.1); float64; millimetres (source unit: mm)",
         "idealisation": "faces as their underlying analytic surfaces (planes, axes) as extracted; trims and face extents not considered",
         "arithmetic": "IEEE 754 double precision, no outward rounding"
       }
@@ -82,7 +82,7 @@
         "deviation_mm": 0.0
       },
       "trust_boundary": {
-        "extraction": "geometric-ir-occt 0.1.2, OCCT (OCP 7.9.3.1); float64; millimetres (source unit: mm)",
+        "extraction": "geometric-ir-occt 0.1.3, OCCT (OCP 7.9.3.1); float64; millimetres (source unit: mm)",
         "idealisation": "faces as their underlying analytic surfaces (planes, axes) as extracted; trims and face extents not considered",
         "arithmetic": "IEEE 754 double precision, no outward rounding"
       }
@@ -101,7 +101,7 @@
         "deviation_mm": 0.0
       },
       "trust_boundary": {
-        "extraction": "geometric-ir-occt 0.1.2, OCCT (OCP 7.9.3.1); float64; millimetres (source unit: mm)",
+        "extraction": "geometric-ir-occt 0.1.3, OCCT (OCP 7.9.3.1); float64; millimetres (source unit: mm)",
         "idealisation": "faces as their underlying analytic surfaces (planes, axes) as extracted; trims and face extents not considered",
         "arithmetic": "IEEE 754 double precision, no outward rounding"
       }
@@ -120,7 +120,7 @@
         "deviation_mm": 0.10000000000000142
       },
       "trust_boundary": {
-        "extraction": "geometric-ir-occt 0.1.2, OCCT (OCP 7.9.3.1); float64; millimetres (source unit: mm)",
+        "extraction": "geometric-ir-occt 0.1.3, OCCT (OCP 7.9.3.1); float64; millimetres (source unit: mm)",
         "idealisation": "faces as their underlying analytic surfaces (planes, axes) as extracted; trims and face extents not considered",
         "arithmetic": "IEEE 754 double precision, no outward rounding"
       }
@@ -138,7 +138,7 @@
         "axis_distance_mm": 0.05
       },
       "trust_boundary": {
-        "extraction": "geometric-ir-occt 0.1.2, OCCT (OCP 7.9.3.1); float64; millimetres (source unit: mm)",
+        "extraction": "geometric-ir-occt 0.1.3, OCCT (OCP 7.9.3.1); float64; millimetres (source unit: mm)",
         "idealisation": "faces as their underlying analytic surfaces (planes, axes) as extracted; trims and face extents not considered",
         "arithmetic": "IEEE 754 double precision, no outward rounding"
       }
@@ -156,7 +156,7 @@
         "axis_distance_mm": 0.05
       },
       "trust_boundary": {
-        "extraction": "geometric-ir-occt 0.1.2, OCCT (OCP 7.9.3.1); float64; millimetres (source unit: mm)",
+        "extraction": "geometric-ir-occt 0.1.3, OCCT (OCP 7.9.3.1); float64; millimetres (source unit: mm)",
         "idealisation": "faces as their underlying analytic surfaces (planes, axes) as extracted; trims and face extents not considered",
         "arithmetic": "IEEE 754 double precision, no outward rounding"
       }
@@ -174,7 +174,7 @@
         "axis_distance_mm": 22.0
       },
       "trust_boundary": {
-        "extraction": "geometric-ir-occt 0.1.2, OCCT (OCP 7.9.3.1); float64; millimetres (source unit: mm)",
+        "extraction": "geometric-ir-occt 0.1.3, OCCT (OCP 7.9.3.1); float64; millimetres (source unit: mm)",
         "idealisation": "faces as their underlying analytic surfaces (planes, axes) as extracted; trims and face extents not considered",
         "arithmetic": "IEEE 754 double precision, no outward rounding"
       }
@@ -191,7 +191,7 @@
         "measured_angle_rad": 0.0
       },
       "trust_boundary": {
-        "extraction": "geometric-ir-occt 0.1.2, OCCT (OCP 7.9.3.1); float64; millimetres (source unit: mm)",
+        "extraction": "geometric-ir-occt 0.1.3, OCCT (OCP 7.9.3.1); float64; millimetres (source unit: mm)",
         "idealisation": "faces as their underlying analytic surfaces (planes, axes) as extracted; trims and face extents not considered",
         "arithmetic": "IEEE 754 double precision, no outward rounding"
       },
@@ -207,7 +207,7 @@
       },
       "metrics": {},
       "trust_boundary": {
-        "extraction": "geometric-ir-occt 0.1.2, OCCT (OCP 7.9.3.1); float64; millimetres (source unit: mm)",
+        "extraction": "geometric-ir-occt 0.1.3, OCCT (OCP 7.9.3.1); float64; millimetres (source unit: mm)",
         "idealisation": "faces as their underlying analytic surfaces (planes, axes) as extracted; trims and face extents not considered",
         "arithmetic": "IEEE 754 double precision, no outward rounding"
       },
