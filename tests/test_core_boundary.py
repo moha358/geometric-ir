@@ -83,7 +83,7 @@ def test_version_matches_pyproject():
 
 
 def test_schema_version():
-    assert geometric_ir.SCHEMA_VERSION == "0.2"
+    assert geometric_ir.SCHEMA_VERSION == "0.3"
 
 
 @pytest.mark.skipif(os.environ.get("GEOMETRIC_IR_CORE_ONLY") != "1", reason="only in the core-only environment")

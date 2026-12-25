@@ -67,6 +67,16 @@ DISC1 = "/discretisation/definitions/def_1"
 
 # (id, mutation, pointer the validator must report, layer)
 CASES = [
+    # -- cylinder extent and bore candidates (ADR 0010) --
+    ("zero angle span", set_(f"{DEF1}/brep/faces/6/parameters/angle_span_rad", 0), f"{DEF1}/brep/faces/6/parameters/angle_span_rad", "structure"),
+    ("angle span over a full turn", set_(f"{DEF1}/brep/faces/6/parameters/angle_span_rad", 7.0), f"{DEF1}/brep/faces/6/parameters/angle_span_rad", "structure"),
+    ("extent partly given", delete(f"{DEF1}/brep/faces/6/parameters/axial_max_mm"), f"{DEF1}/brep/faces/6/parameters", "structure"),
+    ("axial range reversed", set_(f"{DEF1}/brep/faces/6/parameters/axial_min_mm", 11), f"{DEF1}/brep/faces/6/parameters/axial_min_mm", "consistency"),
+    ("unknown feature kind", set_("/inferred/features/0/kind", "hole"), "/inferred/features/0/kind", "structure"),
+    ("feature without faces", set_("/inferred/features/0/faces", []), "/inferred/features/0/faces", "structure"),
+    ("feature of an unknown face", set_("/inferred/features/0/faces", ["f99"]), "/inferred/features/0/faces/0", "consistency"),
+    ("feature of an unknown definition", set_("/inferred/features/0/definition_id", "def_9"), "/inferred/features/0/definition_id", "consistency"),
+    ("feature without detector", delete("/inferred/features/0/detector"), "/inferred/features/0", "structure"),
     # -- top level and provenance --
     ("schema_version", set_("/schema_version", "1.0"), "/schema_version", "structure"),
     ("missing provenance", delete("/provenance"), "", "structure"),
@@ -236,7 +246,7 @@ def test_non_finite_number_in_memory(example):
 
 def test_minimal_document_without_definitions_or_discretisation(example):
     doc = {
-        "schema_version": "0.2",
+        "schema_version": "0.3",
         "provenance": example["provenance"],
         "observed": {"root": {**example["observed"]["root"], "children": []}, "definitions": {}},
     }
@@ -250,13 +260,27 @@ def test_non_object_document():
         g.check([])
 
 
+EXTENT = ("angle_span_rad", "axial_min_mm", "axial_max_mm")
+
+
+def _without_extent(doc, version):
+    """``doc`` as an older version could hold it: no cylinder extent, no bore candidates."""
+    doc = json.loads(json.dumps(doc))
+    doc["schema_version"] = version
+    for d in doc["observed"]["definitions"].values():
+        for f in d["brep"]["faces"]:
+            for k in EXTENT:
+                f["parameters"].pop(k, None)
+    doc["inferred"].pop("features", None)
+    return doc
+
+
 def _as_0_1(doc):
     def strip(occ):
         del occ["origin"]
         for c in occ["children"]:
             strip(c)
-    doc = json.loads(json.dumps(doc))
-    doc["schema_version"] = "0.1"
+    doc = _without_extent(doc, "0.1")
     strip(doc["observed"]["root"])
     return doc
 
@@ -265,7 +289,19 @@ def test_version_0_1_is_read_and_upgraded(example):
     """0.1 had no origin: every occurrence came from a component."""
     old = _as_0_1(example)
     assert g.validate(old) == []
-    assert g.Document.from_dict(old).to_dict() == g.Document.from_dict(example).to_dict()
+    assert g.Document.from_dict(old).to_dict() == g.Document.from_dict(_without_extent(example, "0.3")).to_dict()
+
+
+def test_version_0_2_is_read_without_extent(example):
+    old = _without_extent(example, "0.2")
+    assert g.validate(old) == []
+    assert g.Document.from_dict(old).to_dict()["schema_version"] == "0.3"
+
+
+def test_extent_is_an_unknown_field_in_version_0_2(example):
+    old = _without_extent(example, "0.2")
+    old["observed"]["definitions"]["def_1"]["brep"]["faces"][6]["parameters"]["angle_span_rad"] = 1.0
+    assert [i.path for i in g.validate(old)] == [f"{DEF1}/brep/faces/6/parameters/angle_span_rad"]
 
 
 def test_origin_is_an_unknown_field_in_version_0_1(example):

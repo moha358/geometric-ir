@@ -111,5 +111,5 @@ def test_cli_analyse(tmp_path):
     r = subprocess.run([sys.executable, "-m", "geometric_ir", "analyse", str(EXAMPLE), "-o", str(out)],
                        capture_output=True, text=True)
     assert r.returncode == 0, r.stderr
-    assert r.stdout == f"wrote {out}: 30 relations\n"
+    assert r.stdout == f"wrote {out}: 30 relations, 1 bore candidates\n"
     assert g.load(out).inferred.relations == g.load(EXAMPLE).inferred.relations

@@ -19,6 +19,8 @@ from dataclasses import dataclass
 from itertools import combinations
 
 from . import _geometry as geo
+from .bores import DETECTOR as BORE_DETECTOR
+from .bores import BoreTolerance, infer_bores
 from .model import Document, Inferred, PartDefinition, Relation, Tool
 
 DETECTOR = Tool("analytic_face_relations", "0.1")
@@ -75,9 +77,12 @@ def infer_relations(doc: Document, tol: RelationTolerance = RelationTolerance())
 
 
 def annotate(doc: Document, tol: RelationTolerance = RelationTolerance()) -> Document:
-    """Replace this detector's relations in ``doc.inferred`` with a fresh run; others are kept."""
+    """Replace the relations of this detector and the bore candidates (ADR 0010) in ``doc.inferred``
+    with a fresh run; entries of other detectors are kept."""
     inferred = doc.inferred or Inferred()
     kept = [r for r in (inferred.relations or []) if r.detector.name != DETECTOR.name]
     inferred.relations = kept + infer_relations(doc, tol)
+    features = [f for f in (inferred.features or []) if f.detector.name != BORE_DETECTOR.name]
+    inferred.features = features + infer_bores(doc, BoreTolerance(tol.angle_rad, tol.distance_mm))
     doc.inferred = inferred
     return doc

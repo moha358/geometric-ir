@@ -1,9 +1,9 @@
-"""Schema validation of `.ir.json` documents (schema_version "0.2", and "0.1"), standard library only.
+"""Schema validation of `.ir.json` documents (schema_version "0.3", and "0.1" / "0.2"), standard library only.
 
 Two layers, both run by :func:`validate` (ADR 0005):
 
 * **Structure** — types, required fields, enums, ranges, and no unknown fields. The same
-  structure is published as a JSON Schema (``geometric_ir/schema/ir-0.2.schema.json``) and the
+  structure is published as a JSON Schema (``geometric_ir/schema/ir-0.3.schema.json``) and the
   test suite checks that both accept and reject the same documents.
 * **Consistency** — rules JSON Schema cannot express: unique IDs, references between sections,
   unit-length direction vectors, and counts that must agree with the lists they summarise.
@@ -19,9 +19,10 @@ from collections.abc import Callable
 from dataclasses import dataclass
 from typing import Any
 
-SCHEMA_VERSION = "0.2"
-#: Versions that can be read. "0.1" has no ``origin`` on occurrences (ADR 0009).
-SUPPORTED_SCHEMA_VERSIONS = ("0.1", SCHEMA_VERSION)
+SCHEMA_VERSION = "0.3"
+#: Versions that can be read. "0.1" has no ``origin`` on occurrences (ADR 0009); "0.1" and "0.2"
+#: have no extent on cylindrical faces (ADR 0010).
+SUPPORTED_SCHEMA_VERSIONS = ("0.1", "0.2", SCHEMA_VERSION)
 
 #: Allowed deviation of a direction vector's length from 1.
 UNIT_VECTOR_TOLERANCE = 1e-9
@@ -35,6 +36,9 @@ SURFACE_PARAMETERS: dict[str, tuple[str, ...]] = {
     "bspline": (),
     "other": (),
 }
+#: How far a cylindrical face goes around and along its axis (ADR 0010): all three or none.
+CYLINDER_EXTENT = ("angle_span_rad", "axial_min_mm", "axial_max_mm")
+FEATURE_KINDS = ("cylindrical_bore_candidate",)
 ORIENTATIONS = ("forward", "reversed", "internal", "external")
 CURVE_TYPES = ("line", "circle", "ellipse", "bspline", "other")
 OCCURRENCE_KINDS = ("assembly", "part")
@@ -444,7 +448,24 @@ class _Validator:
             "major_radius_mm": positive,
             "minor_radius_mm": positive,
         }
-        self.obj(v, p, {k: checkers[k] for k in SURFACE_PARAMETERS[surface_type]})
+        names = SURFACE_PARAMETERS[surface_type]
+        extent: tuple[str, ...] = ()
+        if surface_type == "cylinder" and self.version not in ("0.1", "0.2"):
+            extent = CYLINDER_EXTENT
+            checkers["angle_span_rad"] = lambda x, q: self.number(
+                x, q, exclusive_minimum=0, maximum=2 * math.pi + 1e-9)
+            checkers["axial_min_mm"] = checkers["axial_max_mm"] = lambda x, q: self.number(x, q)
+        if not self.obj(v, p, {k: checkers[k] for k in names + extent}, optional=extent):
+            return
+        present = [k for k in extent if k in v]
+        if present and len(present) != len(extent):
+            self.err(p, f"{', '.join(extent)} must appear together")
+        self.ordered_range(v, p)
+
+    def ordered_range(self, v: dict, p: str) -> None:
+        lo, hi = v.get("axial_min_mm"), v.get("axial_max_mm")
+        if all(isinstance(x, (int, float)) and not isinstance(x, bool) for x in (lo, hi)) and lo > hi:
+            self.err(_pointer(p, "axial_min_mm"), "must not exceed axial_max_mm")
 
     def edge(self, v: Any, p: str, edge_ids: set[str], face_ids: set[str]) -> None:
         def edge_id(x: Any, q: str) -> None:
@@ -546,12 +567,11 @@ class _Validator:
                      f"covers {len(patch_ids)} of the definition's {len(known_faces)} faces")
 
     # -- inferred ---------------------------------------------------------------------------
-    # `features` items are not defined yet (no producer in v0.1): only the container is checked.
 
     def inferred(self, v: Any, p: str, faces: dict[str, set[str]]) -> None:
         self.obj(v, p, {
             "relations": lambda x, q: self.array(x, q, lambda y, r: self.relation(y, r, faces)),
-            "features": lambda x, q: self.array(x, q, self.opaque_object),
+            "features": lambda x, q: self.array(x, q, lambda y, r: self.feature(y, r, faces)),
         }, optional=("relations", "features"))
 
     def relation(self, v: Any, p: str, faces: dict[str, set[str]]) -> None:
@@ -587,6 +607,49 @@ class _Validator:
                 for i, f in enumerate(subjects):
                     if known is not None and isinstance(f, str) and f not in known:
                         self.err(_pointer(q, i), f"unknown face {f!r}")
+
+    def feature(self, v: Any, p: str, faces: dict[str, set[str]]) -> None:
+        def def_id(x: Any, q: str) -> None:
+            if self.string(x, q, min_length=1) and x not in faces:
+                self.err(q, f"unknown definition {x!r}")
+
+        def parameters(x: Any, q: str) -> None:
+            if self.obj(x, q, {
+                "axis_origin_mm": self.vec3,
+                "axis_dir": self.unit_vec3,
+                "radius_mm": lambda y, r: self.number(y, r, exclusive_minimum=0),
+                "axial_min_mm": lambda y, r: self.number(y, r),
+                "axial_max_mm": lambda y, r: self.number(y, r),
+            }):
+                self.ordered_range(x, q)
+
+        if not self.obj(v, p, {
+            "kind": lambda x, q: self.string(x, q, enum=FEATURE_KINDS),
+            "definition_id": def_id,
+            "faces": lambda x, q: None,  # needs definition_id
+            "parameters": parameters,
+            "tolerance": lambda x, q: self.obj(x, q, {
+                k: (lambda y, r: self.number(y, r, minimum=0)) for k in ("angle_rad", "distance_mm")
+            }),
+            "detector": self.named_tool,
+        }):
+            return
+        if "faces" in v:
+            q = _pointer(p, "faces")
+            known = faces.get(v.get("definition_id"))  # type: ignore[arg-type]
+            seen: set[str] = set()
+
+            def face(x: Any, r: str) -> None:
+                if not self.string(x, r, min_length=1):
+                    return
+                if x in seen:
+                    self.err(r, f"duplicate face {x!r}")
+                seen.add(x)
+                if known is not None and x not in known:
+                    self.err(r, f"unknown face {x!r}")
+
+            if self.array(v["faces"], q, face) and not v["faces"]:
+                self.err(q, "must name at least one face")
 
     def string_map(self, v: Any, p: str) -> None:
         if not isinstance(v, dict):

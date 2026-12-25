@@ -1,5 +1,5 @@
 {
-  "schema_version": "0.2",
+  "schema_version": "0.3",
   "provenance": {
     "source_file": "revA.step",
     "source_sha256": "9a23656b5f0c1d7a983b2466e5d2d11be542d6dd5b702fe210c1c91cfab4fa72",
@@ -848,7 +848,10 @@
                   -1.0
                 ],
                 "radius_mm": 2.0,
-                "sense": "outward"
+                "sense": "outward",
+                "angle_span_rad": 6.283185307179586,
+                "axial_min_mm": -12.0,
+                "axial_max_mm": 0.0
               }
             },
             {
@@ -977,7 +980,10 @@
                   -1.0
                 ],
                 "radius_mm": 2.0,
-                "sense": "outward"
+                "sense": "outward",
+                "angle_span_rad": 6.283185307179586,
+                "axial_min_mm": -12.0,
+                "axial_max_mm": 0.0
               }
             },
             {
@@ -1106,7 +1112,10 @@
                   -1.0
                 ],
                 "radius_mm": 2.0,
-                "sense": "outward"
+                "sense": "outward",
+                "angle_span_rad": 6.283185307179586,
+                "axial_min_mm": -12.0,
+                "axial_max_mm": 0.0
               }
             },
             {

@@ -27,6 +27,7 @@ from OCP.BRep import BRep_Builder, BRep_Tool
 from OCP.BRepAdaptor import BRepAdaptor_Curve, BRepAdaptor_Surface
 from OCP.BRepBndLib import BRepBndLib
 from OCP.BRepGProp import BRepGProp
+from OCP.BRepTools import BRepTools
 from OCP.BRepMesh import BRepMesh_IncrementalMesh
 from OCP.GeomAbs import GeomAbs_CurveType, GeomAbs_SurfaceType
 from OCP.GProp import GProp_GProps
@@ -337,9 +338,11 @@ def _face_record(face, face_id: str) -> FaceRecord:
         cyl = s.Cylinder()
         pos = cyl.Position()
         outward = pos.Direct() != flip  # the parametric normal points away from the axis when direct
+        u0, u1, v0, v1 = BRepTools.UVBounds_s(face)  # u: angle, v: length along the axis (ADR 0010)
         return FaceRecord(face_id, "cylinder", orientation, props.Mass(), {
             "axis_origin_mm": _xyz(pos.Location()), "axis_dir": _xyz(pos.Direction()),
-            "radius_mm": cyl.Radius(), "sense": "outward" if outward else "inward"})
+            "radius_mm": cyl.Radius(), "sense": "outward" if outward else "inward",
+            "angle_span_rad": min(u1 - u0, 2 * math.pi), "axial_min_mm": v0 + 0.0, "axial_max_mm": v1 + 0.0})
     if t == S.GeomAbs_Cone:
         cone = s.Cone()
         angle = cone.SemiAngle()

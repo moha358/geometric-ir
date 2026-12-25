@@ -1,5 +1,5 @@
 {
-  "schema_version": "0.2",
+  "schema_version": "0.3",
   "provenance": {
     "source_file": "fixture_example.step",
     "source_sha256": "7685191ffb5dbbf2e55e97444461d2d2e0ed39baef3dd4fc328181ad769c79aa",
@@ -577,7 +577,10 @@
                   1
                 ],
                 "radius_mm": 5,
-                "sense": "inward"
+                "sense": "inward",
+                "angle_span_rad": 6.283185307179586,
+                "axial_min_mm": 0,
+                "axial_max_mm": 10
               }
             }
           ],
@@ -1425,6 +1428,38 @@
         },
         "detector": {
           "name": "analytic_face_relations",
+          "version": "0.1"
+        }
+      }
+    ],
+    "features": [
+      {
+        "kind": "cylindrical_bore_candidate",
+        "definition_id": "def_1",
+        "faces": [
+          "f6"
+        ],
+        "parameters": {
+          "axis_origin_mm": [
+            0,
+            0,
+            0
+          ],
+          "axis_dir": [
+            0,
+            0,
+            1
+          ],
+          "radius_mm": 5,
+          "axial_min_mm": 0.0,
+          "axial_max_mm": 10.0
+        },
+        "tolerance": {
+          "angle_rad": 1e-06,
+          "distance_mm": 0.0001
+        },
+        "detector": {
+          "name": "cylindrical_bores",
           "version": "0.1"
         }
       }

@@ -1,5 +1,5 @@
 {
-  "schema_version": "0.2",
+  "schema_version": "0.3",
   "provenance": {
     "source_file": "revB.step",
     "source_sha256": "e22ae544064788da824560df4d87362f4c61e3bbfb69bb5bee73d49c2b6df7f5",
@@ -332,7 +332,10 @@
                   -1.0
                 ],
                 "radius_mm": 3.0,
-                "sense": "outward"
+                "sense": "outward",
+                "angle_span_rad": 6.283185307179586,
+                "axial_min_mm": -20.0,
+                "axial_max_mm": 0.0
               }
             },
             {
@@ -461,7 +464,10 @@
                   -1.0
                 ],
                 "radius_mm": 3.0,
-                "sense": "outward"
+                "sense": "outward",
+                "angle_span_rad": 6.283185307179586,
+                "axial_min_mm": -20.0,
+                "axial_max_mm": 0.0
               }
             },
             {
@@ -590,7 +596,10 @@
                   -1.0
                 ],
                 "radius_mm": 3.0,
-                "sense": "outward"
+                "sense": "outward",
+                "angle_span_rad": 6.283185307179586,
+                "axial_min_mm": -20.0,
+                "axial_max_mm": 0.0
               }
             },
             {
@@ -719,7 +728,10 @@
                   -1.0
                 ],
                 "radius_mm": 3.0,
-                "sense": "outward"
+                "sense": "outward",
+                "angle_span_rad": 6.283185307179586,
+                "axial_min_mm": -20.0,
+                "axial_max_mm": 0.0
               }
             },
             {
@@ -848,7 +860,10 @@
                   -1.0
                 ],
                 "radius_mm": 14.0,
-                "sense": "outward"
+                "sense": "outward",
+                "angle_span_rad": 6.283185307179586,
+                "axial_min_mm": -10.0,
+                "axial_max_mm": 0.0
               }
             },
             {
@@ -868,7 +883,10 @@
                   -1.0
                 ],
                 "radius_mm": 8.0,
-                "sense": "inward"
+                "sense": "inward",
+                "angle_span_rad": 6.283185307179586,
+                "axial_min_mm": -10.0,
+                "axial_max_mm": 0.0
               }
             },
             {
@@ -1026,7 +1044,10 @@
                   -1.0
                 ],
                 "radius_mm": 14.0,
-                "sense": "outward"
+                "sense": "outward",
+                "angle_span_rad": 6.283185307179586,
+                "axial_min_mm": -10.0,
+                "axial_max_mm": 0.0
               }
             },
             {
@@ -1046,7 +1067,10 @@
                   -1.0
                 ],
                 "radius_mm": 8.0,
-                "sense": "inward"
+                "sense": "inward",
+                "angle_span_rad": 6.283185307179586,
+                "axial_min_mm": -10.0,
+                "axial_max_mm": 0.0
               }
             },
             {
@@ -1204,7 +1228,10 @@
                   -1.0
                 ],
                 "radius_mm": 8.0,
-                "sense": "outward"
+                "sense": "outward",
+                "angle_span_rad": 6.283185307179586,
+                "axial_min_mm": -100.0,
+                "axial_max_mm": 0.0
               }
             },
             {
@@ -1441,7 +1468,10 @@
                   -1.0
                 ],
                 "radius_mm": 8.0,
-                "sense": "inward"
+                "sense": "inward",
+                "angle_span_rad": 6.283185307179586,
+                "axial_min_mm": 0.0,
+                "axial_max_mm": 30.0
               }
             }
           ],

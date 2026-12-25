@@ -1,5 +1,5 @@
 {
-  "schema_version": "0.2",
+  "schema_version": "0.3",
   "provenance": {
     "source_file": "revB.step",
     "source_sha256": "d11e487750032396c716bb3c95e2bb6a4dfaf61ca5ce125011684685e07f0130",
@@ -575,7 +575,10 @@
                   -1.0
                 ],
                 "radius_mm": 3.0,
-                "sense": "outward"
+                "sense": "outward",
+                "angle_span_rad": 6.283185307179586,
+                "axial_min_mm": -20.0,
+                "axial_max_mm": 0.0
               }
             },
             {

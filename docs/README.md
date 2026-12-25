@@ -8,5 +8,5 @@
 | [research/existing-representations.md](research/existing-representations.md) | How `geometric-ir` relates to STEP AP242, OCCT XDE, OpenUSD, and B-Rep ML datasets |
 | [Preserving seams and fits during tessellation](research/tessellation-interfaces.md) | Cracks, contact, clearance bounds and proposed synthetic tests |
 | [performance.md](performance.md) | Scaling measurements on synthetic models (`pixi run bench`) |
-| [adr/](adr/README.md) | Architecture Decision Records (0001–0009) |
+| [adr/](adr/README.md) | Architecture Decision Records (0001–0010) |
 | [../ROADMAP.md](../ROADMAP.md) | Milestones and completion criteria |

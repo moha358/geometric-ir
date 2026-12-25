@@ -13,3 +13,4 @@ New records: copy `0000-template.md` and number sequentially.
 | [0007](0007-unique-names-among-identical-parts.md) | A unique name is not enough among identical parts | Accepted |
 | [0008](0008-move-hole-candidates-to-v0.2.md) | Move cylindrical hole candidates from v0.1 to v0.2 | Accepted |
 | [0009](0009-assembly-level-solids-as-parts.md) | Solids written directly in an assembly become parts | Accepted |
+| [0010](0010-cylindrical-bore-candidates.md) | Cylindrical bore candidates, and the face extents they need | Accepted |

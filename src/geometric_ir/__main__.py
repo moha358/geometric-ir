@@ -2,7 +2,8 @@
 
     geometric-ir validate FILE...     exit 0 when every file is a valid IR document, else 1
     geometric-ir match OLD NEW        occurrence matching between two revisions, as JSON
-    geometric-ir analyse IN -o OUT    add inferred face relations (analytic_face_relations)
+    geometric-ir analyse IN -o OUT    add inferred face relations and bore candidates
+    geometric-ir bores FILE           coaxial cylindrical bore candidates across parts, as JSON
     geometric-ir check IN [-o OUT]    verification report for the document's assertions;
                                       exit 0 only when every proposition holds
 
@@ -19,6 +20,7 @@ from pathlib import Path
 
 from . import __version__
 from .analysis import RelationTolerance, annotate
+from .bores import coaxial_groups, skipped_faces
 from .io import IRFormatError, dump, load, parse_json
 from .matching import match_documents, summarise
 from .validate import ValidationError, validate
@@ -29,16 +31,18 @@ def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(prog="geometric-ir", description="Tools for geometric-ir documents.")
     ap.add_argument("--version", action="version", version=f"geometric-ir {__version__}")
     sub = ap.add_subparsers(dest="command", required=True)
-    val = sub.add_parser("validate", help="check .ir.json files against schema_version 0.2 (or 0.1)")
+    val = sub.add_parser("validate", help="check .ir.json files against schema_version 0.3 (or 0.1 / 0.2)")
     val.add_argument("files", nargs="+", type=Path, metavar="FILE")
     mat = sub.add_parser("match", help="match the occurrences of two revisions (JSON on stdout)")
     mat.add_argument("old", type=Path)
     mat.add_argument("new", type=Path)
-    ana = sub.add_parser("analyse", help="infer analytic face relations into inferred.relations")
+    ana = sub.add_parser("analyse", help="infer face relations and bore candidates into inferred")
     ana.add_argument("input", type=Path)
     ana.add_argument("-o", "--output", type=Path, required=True)
     ana.add_argument("--angle-tolerance", type=float, default=RelationTolerance.angle_rad, metavar="RAD")
     ana.add_argument("--distance-tolerance", type=float, default=RelationTolerance.distance_mm, metavar="MM")
+    bor = sub.add_parser("bores", help="list coaxial cylindrical bore candidates across parts (JSON on stdout)")
+    bor.add_argument("input", type=Path)
     chk = sub.add_parser("check", help="check the document's assertions (verification report as JSON)")
     chk.add_argument("input", type=Path)
     chk.add_argument("-o", "--output", type=Path, help="write the report here instead of stdout")
@@ -49,6 +53,8 @@ def main(argv: list[str] | None = None) -> int:
         if args.angle_tolerance < 0 or args.distance_tolerance < 0:
             ap.error("tolerances must not be negative")
         return _analyse(args.input, args.output, RelationTolerance(args.angle_tolerance, args.distance_tolerance))
+    if args.command == "bores":
+        return _bores(args.input)
     if args.command == "check":
         return _check(args.input, args.output)
 
@@ -92,7 +98,21 @@ def _analyse(src: Path, out: Path, tol: RelationTolerance) -> int:
         return 1
     annotate(doc, tol)
     dump(doc, out)
-    print(f"wrote {out}: {len(doc.inferred.relations)} relations")
+    skipped = skipped_faces(doc)
+    note = f" ({skipped} inward cylindrical faces have no extent)" if skipped else ""
+    print(f"wrote {out}: {len(doc.inferred.relations)} relations, {len(doc.inferred.features)} bore candidates{note}")
+    return 0
+
+
+def _bores(src: Path) -> int:
+    try:
+        doc = load(src)
+    except (OSError, UnicodeDecodeError, IRFormatError, ValidationError) as e:
+        print(f"error: {e}", file=sys.stderr)
+        return 1
+    print(json.dumps({
+        "file": src.name, "skipped_faces_without_extent": skipped_faces(doc), "groups": coaxial_groups(doc),
+    }, indent=2, ensure_ascii=False))
     return 0
 
 

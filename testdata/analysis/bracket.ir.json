@@ -1,8 +1,8 @@
 {
-  "schema_version": "0.2",
+  "schema_version": "0.3",
   "provenance": {
     "source_file": "bracket.step",
-    "source_sha256": "7154a5d9a12ab6f46ad3855d52590dce0177c2880da296f180ad86a2db2a047f",
+    "source_sha256": "d607259988f6b92a469108bb6d59c0568c6864f40ab07faad0ccc4c43d04415f",
     "source_format": "STEP",
     "source_length_unit": "mm",
     "extractor": {
@@ -215,7 +215,10 @@
                   -1.0
                 ],
                 "radius_mm": 3.0,
-                "sense": "inward"
+                "sense": "inward",
+                "angle_span_rad": 6.283185307179586,
+                "axial_min_mm": 0.0,
+                "axial_max_mm": 10.0
               }
             },
             {
@@ -235,7 +238,10 @@
                   -1.0
                 ],
                 "radius_mm": 5.0,
-                "sense": "inward"
+                "sense": "inward",
+                "angle_span_rad": 6.283185307179586,
+                "axial_min_mm": 0.0,
+                "axial_max_mm": 25.0
               }
             },
             {
@@ -255,7 +261,10 @@
                   -1.0
                 ],
                 "radius_mm": 3.0,
-                "sense": "inward"
+                "sense": "inward",
+                "angle_span_rad": 6.283185307179586,
+                "axial_min_mm": 0.0,
+                "axial_max_mm": 10.0
               }
             },
             {
@@ -311,7 +320,10 @@
                   -1.0
                 ],
                 "radius_mm": 10.0,
-                "sense": "outward"
+                "sense": "outward",
+                "angle_span_rad": 6.283185307179586,
+                "axial_min_mm": -15.0,
+                "axial_max_mm": 0.0
               }
             }
           ],
@@ -972,6 +984,98 @@
         },
         "detector": {
           "name": "analytic_face_relations",
+          "version": "0.1"
+        }
+      }
+    ],
+    "features": [
+      {
+        "kind": "cylindrical_bore_candidate",
+        "definition_id": "def_0",
+        "faces": [
+          "f5"
+        ],
+        "parameters": {
+          "axis_origin_mm": [
+            -22.0,
+            0.0,
+            10.0
+          ],
+          "axis_dir": [
+            0.0,
+            0.0,
+            -1.0
+          ],
+          "radius_mm": 3.0,
+          "axial_min_mm": 0.0,
+          "axial_max_mm": 10.0
+        },
+        "tolerance": {
+          "angle_rad": 1e-06,
+          "distance_mm": 0.0001
+        },
+        "detector": {
+          "name": "cylindrical_bores",
+          "version": "0.1"
+        }
+      },
+      {
+        "kind": "cylindrical_bore_candidate",
+        "definition_id": "def_0",
+        "faces": [
+          "f6"
+        ],
+        "parameters": {
+          "axis_origin_mm": [
+            0.0,
+            0.0,
+            25.0
+          ],
+          "axis_dir": [
+            0.0,
+            0.0,
+            -1.0
+          ],
+          "radius_mm": 5.0,
+          "axial_min_mm": 0.0,
+          "axial_max_mm": 25.0
+        },
+        "tolerance": {
+          "angle_rad": 1e-06,
+          "distance_mm": 0.0001
+        },
+        "detector": {
+          "name": "cylindrical_bores",
+          "version": "0.1"
+        }
+      },
+      {
+        "kind": "cylindrical_bore_candidate",
+        "definition_id": "def_0",
+        "faces": [
+          "f7"
+        ],
+        "parameters": {
+          "axis_origin_mm": [
+            22.0,
+            0.0,
+            10.0
+          ],
+          "axis_dir": [
+            0.0,
+            0.0,
+            -1.0
+          ],
+          "radius_mm": 3.0,
+          "axial_min_mm": 0.0,
+          "axial_max_mm": 10.0
+        },
+        "tolerance": {
+          "angle_rad": 1e-06,
+          "distance_mm": 0.0001
+        },
+        "detector": {
+          "name": "cylindrical_bores",
           "version": "0.1"
         }
       }

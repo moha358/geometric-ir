@@ -1,4 +1,4 @@
-"""In-memory data model of an `.ir.json` document (schema_version "0.2").
+"""In-memory data model of an `.ir.json` document (schema_version "0.3").
 
 Field names and units follow docs/design/data-model.md. ``Document.from_dict`` validates first
 (see :mod:`geometric_ir.validate`), so the classes below never hold a structurally invalid
@@ -421,23 +421,54 @@ class Relation:
 
 
 @dataclass
+class Feature:
+    """A candidate engineering feature made of faces of one definition (ADR 0010). Never an
+    authored CAD feature."""
+
+    kind: str  # cylindrical_bore_candidate
+    definition_id: str
+    faces: tuple[str, ...]
+    #: axis_origin_mm, axis_dir (tuples), radius_mm, axial_min_mm, axial_max_mm; definition frame.
+    parameters: dict[str, Any]
+    tolerance: dict[str, float]
+    detector: Tool
+
+    @classmethod
+    def from_dict(cls, d: dict[str, Any]) -> Feature:
+        params = {k: tuple(v) if isinstance(v, list) else v for k, v in d["parameters"].items()}
+        return cls(d["kind"], d["definition_id"], tuple(d["faces"]), params, dict(d["tolerance"]),
+                   Tool.from_dict(d["detector"]))
+
+    def to_dict(self) -> dict[str, Any]:
+        return {
+            "kind": self.kind,
+            "definition_id": self.definition_id,
+            "faces": list(self.faces),
+            "parameters": {k: list(v) if isinstance(v, tuple) else v for k, v in self.parameters.items()},
+            "tolerance": dict(self.tolerance),
+            "detector": self.detector.to_dict(),
+        }
+
+
+@dataclass
 class Inferred:
-    """Derived relations and feature candidates. Feature items are plain dicts: not defined in v0.1."""
+    """Derived relations and feature candidates."""
 
     relations: list[Relation] | None = None
-    features: list[dict[str, Any]] | None = None
+    features: list[Feature] | None = None
 
     @classmethod
     def from_dict(cls, d: dict[str, Any]) -> Inferred:
-        rel = d.get("relations")
-        return cls(None if rel is None else [Relation.from_dict(r) for r in rel], d.get("features"))
+        rel, feat = d.get("relations"), d.get("features")
+        return cls(None if rel is None else [Relation.from_dict(r) for r in rel],
+                   None if feat is None else [Feature.from_dict(f) for f in feat])
 
     def to_dict(self) -> dict[str, Any]:
         out: dict[str, Any] = {}
         if self.relations is not None:
             out["relations"] = [r.to_dict() for r in self.relations]
         if self.features is not None:
-            out["features"] = self.features
+            out["features"] = [f.to_dict() for f in self.features]
         return out
 
 
